@@ -202,3 +202,9 @@ test("refuses to create a Portfolio in a folder that is not empty", async () => 
   expect(String(r.exit)).toContain("site is not empty")
   expect(Object.keys(r.files)).toEqual(["site/notes.txt"])
 })
+
+test("says so when every named Item is already in the Site", async () => {
+  const r = await cli(["--items", "blog"], { files: { ...portfolio(), "blog/hello-world.md": "# hi" } })
+  expect(r.exit._tag).toBe("Success")
+  expect(r.calls.some((c) => c.includes("shadcn"))).toBe(false)
+})
