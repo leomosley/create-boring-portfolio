@@ -1,34 +1,48 @@
 ---
-import "@fontsource-variable/manrope"
-import "@fontsource-variable/azeret-mono"
+import "@fontsource-variable/inter"
 import Copy from "../components/Copy.astro"
+import Icon from "../components/Icon.astro"
 import { command, configKey, items } from "../lib/registry"
 
 const description = "A boring portfolio in one command: a fast, minimal personal site you grow by adding Items."
-const sites = [
-  {
-    name: "Portfolio",
-    text: "Your professional site: who you are, what you have built and how to reach you. Dark, one column, Astro.",
-  },
-  {
-    name: "By page",
-    text: "A plain white page on by.your-domain listing everything you have made. On by default.",
-  },
-  {
-    name: "Space",
-    text: "An optional fun corner of the web on Nekoweb, sharing your Portfolio's Config. Offered once you have a Portfolio.",
-  },
+const repo = "https://github.com/leomosley/create-boring-portfolio"
+const create = "npm create boring-portfolio@latest"
+const prompt = "Set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
+
+const tiles = [
+  { name: "blog", style: "left:6%;top:9%;--rot:-6deg;--fx:40px;--fy:40px;--d:.05s" },
+  { name: "github", style: "right:7%;top:6%;--rot:5deg;--fx:-40px;--fy:40px;--d:.12s" },
+  { name: "rss", style: "left:1%;top:42%;--rot:4deg;--fx:40px;--fy:-20px;--d:.2s" },
+  { name: "music-player", style: "right:1%;top:40%;--rot:-5deg;--fx:-40px;--fy:-20px;--d:.28s" },
+  { name: "sitemap", style: "left:13%;top:70%;--rot:-3deg;--fx:20px;--fy:-40px;--d:.36s" },
+  { name: "vercel-analytics", style: "right:12%;top:72%;--rot:6deg;--fx:-20px;--fy:-40px;--d:.44s" },
 ]
-const groups = ["portfolio", "space"].map((template) => ({ template, items: items.filter((i) => i.template === template) }))
-const transcript = `◆ Name?        Ada Lovelace
-◆ Domain?      ada.dev
-◆ Bio?         Engineer @ [Example](example.com)
-◆ Add a By page at by.ada.dev?  Yes
-◆ What should it have?
-  ◼ blog  ◼ projects  ◻ work  ◼ github
-◆ Customise extras?  No
-Adding blog, github, projects, rss, sitemap…
-Done.`
+
+const sites = [
+  { name: "Portfolio", domain: "ada.dev", text: "Who you are, what you have built and how to reach you. Dark, one column, Astro." },
+  { name: "By page", domain: "by.ada.dev", text: "A plain white page listing everything you have made. On by default." },
+  { name: "Space", domain: "ada.nekoweb.org", text: "A fun corner of the web on Nekoweb, sharing your Config. Add it once you have a Portfolio." },
+]
+
+const groups = [
+  { title: "For your Portfolio", items: items.filter((i) => i.template === "portfolio") },
+  { title: "For your Space", items: items.filter((i) => i.template === "space") },
+]
+
+const k = (s: string) => `<span class="k">"${s}"</span>`
+const v = (s: string) => `<span class="v">"${s}"</span>`
+const config = `{
+  ${k("domain")}: ${v("ada.dev")},
+  ${k("name")}: ${v("Ada Lovelace")},
+  ${k("bio")}: ${v("Engineer at **Analytical**.")},
+  ${k("links")}: [${v("github.com/ada")}, ${v("x.com/ada")}],
+  ${k("github")}: ${v("showcase")},
+  ${k("by")}: [${v("ada.dev")}, ${v("notes.ada.dev")}]
+}`
+
+const flags = `${command} portfolio \\
+  --name "Ada Lovelace" --domain ada.dev \\
+  --bio "Engineer" --items blog,projects,github`
 ---
 
 <html lang="en">
@@ -42,197 +56,824 @@ Done.`
     <link rel="canonical" href={Astro.site} />
   </head>
   <body>
-    <main>
-      <header>
-        <span>boring portfolio</span>
+    <header class="nav">
+      <div class="wrap nav-in">
+        <a class="brand" href="/"><b>boring</b> portfolio</a>
         <nav>
+          <a href="#items">Items</a>
+          <a href="#agents">Agents</a>
           <a href="/agents.md">agents.md</a>
-          <a href="https://github.com/leomosley/create-boring-portfolio">github</a>
+          <a class="gh" href={repo}>GitHub</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <section>
-        <h1>A boring portfolio in one command.</h1>
-        <p class="muted">
-          It reads your GitHub profile, asks four questions and builds a fast, minimal Astro site. Grow it later by adding
-          Items: a blog, projects from GitHub, RSS, analytics.
-        </p>
-        <Copy text="npm create boring-portfolio@latest" />
+    <main>
+      <section class="hero">
+        <div class="tiles" aria-hidden="true">
+          {
+            tiles.map((tile) => (
+              <span class="tile" style={tile.style}>
+                <Icon name={tile.name} size={34} />
+              </span>
+            ))
+          }
+        </div>
+        <div class="hero-in rise">
+          <h1>A boring portfolio<br />in one command.</h1>
+          <p class="lead">
+            It reads your GitHub profile, asks four questions and builds a fast Astro site. Add a blog, projects or
+            analytics whenever you like.
+          </p>
+          <Copy text={create} label={`$ ${create}`} primary />
+          <a class="more" href="#agents">Or hand it to your coding agent <span>↓</span></a>
+        </div>
       </section>
 
-      <pre class="terminal">{transcript}</pre>
+      <div class="wrap">
+        <figure class="window rise">
+          <div class="bar">
+            <i></i><i></i><i></i>
+            <span>~/code</span>
+          </div>
+          <div class="panes">
+            <pre class="term"><span class="p">$</span> {create}
+<span class="d">◆</span> Name?         <span class="a">Ada Lovelace</span>
+<span class="d">◆</span> Domain?       <span class="a">ada.dev</span>
+<span class="d">◆</span> Bio?          <span class="a">Engineer at **Analytical**.</span>
+<span class="d">◆</span> Add a By page at by.ada.dev? <span class="a">Yes</span>
+<span class="d">◆</span> What should it have?
+  <span class="a">◼</span> blog  <span class="a">◼</span> projects  <span class="d">◻</span> work  <span class="a">◼</span> github
+<span class="d">◆</span> Customise extras? <span class="a">No</span>
+<span class="d">Adding blog, github, projects, rss, sitemap…</span>
+<span class="ok">Done.</span> <span class="d">cd portfolio && npm run dev</span>
+<span class="p">$</span> <span class="cursor"></span></pre>
+            <div class="preview" aria-hidden="true">
+              <div class="url">ada.dev</div>
+              <p class="hi">Hi, I'm <b>Ada Lovelace</b>. Engineer at <u>Analytical</u>.</p>
+              <div class="links"><span>github</span><span>x.com</span><span>by.ada.dev</span></div>
+              <h4>Projects</h4>
+              <div class="row"><b>difference-engine</b><span>Tables, computed</span></div>
+              <div class="row"><b>notes-on-menabrea</b><span>The first program</span></div>
+              <h4>Writing</h4>
+              <div class="row"><b>Hello, world</b><span>Dec 2026</span></div>
+            </div>
+          </div>
+        </figure>
+      </div>
 
-      <section>
-        <h2>What you get</h2>
-        <dl>
+      <section class="band">
+        <div class="wrap">
+          <h2>Three sites, one Config</h2>
+          <p class="lead left">
+            Your Portfolio is the main one. The By page and the Space are extras that read the same file, so you only
+            write things down once.
+          </p>
+          <div class="sites">
+            {
+              sites.map((site) => (
+                <div class="site">
+                  <b>{site.name}</b>
+                  <code>{site.domain}</code>
+                  <p>{site.text}</p>
+                </div>
+              ))
+            }
+          </div>
+          <div class="checks">
+            <span>No accounts.</span><span>No lock-in.</span><span>Every file is yours.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="items">
+        <div class="wrap">
+          <h2>Add what you need</h2>
+          <p class="lead left">
+            Pick Items when you create your Portfolio, or run the command again inside it to add more. Each one only adds
+            files, so deleting it is deleting them.
+          </p>
           {
-            sites.map((site) => (
+            groups.map((group) => (
               <>
-                <dt>{site.name}</dt>
-                <dd class="muted">{site.text}</dd>
+                <h3>{group.title}</h3>
+                <div class="items">
+                  {group.items.map((item) => (
+                    <div class="item">
+                      <Icon name={item.name} />
+                      <div>
+                        <b>{item.name}</b>
+                        <span class="kind">{item.kind}</span>
+                        <p>{item.description}</p>
+                        <code>
+                          {configKey(item) === "none" ? `--items ${item.name}` : `"${configKey(item)}" in the Config`}
+                        </code>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </>
             ))
           }
-        </dl>
-        <p class="muted">
-          Everything about you lives in one <code>boring-portfolio.config.json</code>, checked by a schema as you type.
-        </p>
+        </div>
       </section>
 
-      <section>
-        <h2>Items</h2>
-        <p class="muted">Pick them when you create your Portfolio, or run the command again inside it to add more.</p>
-        {
-          groups.map(({ template, items }) => (
-            <table>
-              <caption>{template === "portfolio" ? "Portfolio" : "Space"}</caption>
-              <tbody>
-                {items.map((item) => (
-                  <tr>
-                    <td>
-                      <code>{item.name}</code>
-                    </td>
-                    <td class="muted">{item.kind}</td>
-                    <td>{item.description}</td>
-                    <td class="muted">{configKey(item) === "none" ? "" : <code>{configKey(item)}</code>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ))
-        }
+      <section class="band">
+        <div class="wrap split">
+          <figure class="window code">
+            <div class="bar">
+              <i></i><i></i><i></i>
+              <span>boring-portfolio.config.json</span>
+            </div>
+            <pre class="term" set:html={config} />
+          </figure>
+          <div>
+            <h2>Everything about you in one file</h2>
+            <p class="lead left">
+              Name, domain, bio and links, plus anything your Items need. Your editor checks it against a schema as you
+              type.
+            </p>
+            <ul class="list">
+              <li>URLs without <code>https://</code></li>
+              <li>Link icons picked from the hostname</li>
+              <li>Profile links filled in from GitHub</li>
+              <li>Unknown keys are refused, not ignored</li>
+            </ul>
+          </div>
+        </div>
       </section>
 
-      <section>
-        <h2>Using a coding agent?</h2>
-        <p class="muted">
-          Every prompt has a flag, and <a href="/agents.md">agents.md</a> walks an agent through the whole setup. Paste this
-          to yours:
-        </p>
-        <Copy text="Set up my portfolio by following https://create.boring-portfolio.dev/agents.md" />
-        <p class="muted">Or run it yourself without prompts:</p>
-        <pre class="terminal">{`${command} portfolio \\\n  --name "Ada" --domain ada.dev \\\n  --bio "Engineer" \\\n  --items blog,projects,github`}</pre>
+      <section class="band" id="agents">
+        <div class="wrap">
+          <h2 class="center">Hand it to your coding agent.</h2>
+          <div class="pair">
+            <figure class="window">
+              <div class="bar">
+                <i></i><i></i><i></i>
+                <span>without prompts</span>
+              </div>
+              <pre class="term"><span class="p">$</span> {flags}
+<span class="d">Installing dependencies…</span>
+<span class="d">Adding blog, github, projects, rss, sitemap…</span>
+<span class="ok">Done.</span> Next:
+  cd portfolio
+  npm run dev
+<span class="p">$</span> <span class="cursor"></span></pre>
+            </figure>
+            <div class="panel">
+              <ul class="list">
+                <li><b>Every prompt has a flag.</b> Nothing waits on a person.</li>
+                <li><b>agents.md walks it through.</b> Answers, Items, deploy.</li>
+                <li><b>Built from the Registry.</b> It always lists today's Items.</li>
+              </ul>
+              <p class="small">Paste this to your agent</p>
+              <Copy text={prompt} label="Set up my portfolio by following agents.md" />
+              <a class="more" href="/agents.md">Read agents.md <span>↗</span></a>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <footer class="muted">MIT · <a href="https://mosly.dev">leo</a></footer>
+      <section class="band end">
+        <div class="wrap">
+          <h2 class="big">Your portfolio can be boring.<br />Your work won't be.</h2>
+          <p class="lead">Free, open source and yours to change. One command and you are online.</p>
+          <div class="ctas">
+            <Copy text={create} label={`$ ${create}`} primary />
+            <a class="secondary" href={repo}>View on GitHub</a>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer>
+      <div class="wrap foot">
+        <span><b>boring</b> portfolio · MIT licensed · by <a href="https://mosly.dev">leo</a></span>
+        <nav>
+          <a href={repo}>GitHub</a>
+          <a href="/agents.md">agents.md</a>
+          <a href="/schema.json">schema.json</a>
+          <a href="https://www.npmjs.com/package/create-boring-portfolio">npm</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>
 
 <style is:global>
   :root {
-    --bg: #0a0a0a;
-    --panel: #111;
-    --fg: #e5e5e5;
-    --muted: #a3a3a3;
-    --line: #262626;
+    --ground: #000;
+    --raised: #0a0a0a;
+    --card: #0d0d0d;
+    --ink: #f5f5f5;
+    --ink-soft: #a3a3a3;
+    --ink-dim: #737373;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --accent: oklch(0.571 0.21 264);
+    --accent-hover: oklch(0.62 0.2 264);
+    --accent-ink: oklch(0.68 0.17 264);
+    --ok: oklch(0.72 0.16 150);
+    --sans: "Inter Variable", -apple-system, system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
   }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font: 16px/1.6 "Manrope Variable", sans-serif;
-  }
-  main {
-    max-width: 42rem;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
-    display: flex;
-    flex-direction: column;
-    gap: 3rem;
-  }
-  header,
-  nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  header span {
-    font-weight: 700;
-  }
-  h1 {
-    font-size: 2rem;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    margin-top: 2rem;
-  }
-  h2 {
-    font-size: 1.25rem;
-    margin: 0 0 0.75rem;
-  }
-  section {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  section > * {
-    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 15px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
   }
   a {
     color: inherit;
-    text-underline-offset: 4px;
-    text-decoration-color: var(--muted);
+    text-decoration: none;
   }
-  .muted {
-    color: var(--muted);
+  code {
+    font-family: var(--mono);
   }
-  code,
-  pre,
-  caption {
-    font-family: "Azeret Mono Variable", monospace;
-    font-size: 0.85em;
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
   }
-  .terminal {
-    margin: 0;
-    padding: 1rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    overflow-x: auto;
-    line-height: 1.7;
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(12px);
   }
-  dl {
+  .nav-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .brand {
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    color: var(--ink-soft);
+  }
+  .brand b,
+  .foot b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .nav nav,
+  .foot nav {
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+  }
+  .nav nav a,
+  .foot nav a,
+  .foot a {
+    color: var(--ink-soft);
+    transition: color 0.18s ease;
+  }
+  .nav nav a:hover,
+  .foot a:hover {
+    color: var(--ink);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 120px 24px 72px;
+    text-align: center;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px) 0 0 / 64px 64px;
+  }
+  .tiles {
+    position: absolute;
+    inset: 40px max(24px, calc(50% - 600px)) 0;
+    pointer-events: none;
+  }
+  .tile {
+    position: absolute;
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.5rem 1.5rem;
-    margin: 0 0 1rem;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #1a1a1a, #0b0b0b);
+    box-shadow:
+      0 0 0 1px var(--line),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 18px 40px -18px rgba(0, 0, 0, 0.9);
+    transform: rotate(var(--rot));
+    animation: mark-in 1s var(--ease) both;
+    animation-delay: var(--d);
   }
-  dt {
-    font-weight: 700;
+  .hero-in {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  dd {
+  h1 {
     margin: 0;
+    font-size: clamp(44px, 7.4vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 600;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
+  .lead {
+    margin: 22px auto 32px;
+    max-width: 600px;
+    font-size: 19px;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    color: var(--ink-soft);
   }
-  caption {
-    text-align: left;
-    color: var(--muted);
-    padding-bottom: 0.5rem;
+  .lead.left {
+    margin: 16px 0 40px;
+    max-width: 620px;
+    font-size: 18px;
   }
-  td:first-child {
-    white-space: nowrap;
+  .more {
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    transition: color 0.2s ease;
   }
-  td {
-    padding: 0.5rem 0.75rem 0.5rem 0;
+  .more span {
+    color: var(--ink-dim);
+    margin-left: 4px;
+    font-size: 13px;
+  }
+  .more:hover {
+    color: var(--ink);
+  }
+
+  .window {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .wrap > .window {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2a2a2a;
+  }
+  .bar span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 11px var(--mono);
+    color: var(--ink-dim);
+  }
+  .panes {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .term {
+    margin: 0;
+    padding: 22px 24px 26px;
+    font: 13px/1.7 var(--mono);
+    color: var(--ink);
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .term .p,
+  .term .k {
+    color: var(--accent-ink);
+  }
+  .term .d {
+    color: var(--ink-dim);
+  }
+  .term .a,
+  .term .v {
+    color: var(--ink-soft);
+  }
+  .term .ok {
+    color: var(--ok);
+  }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    vertical-align: -3px;
+    background: var(--ink-soft);
+    animation: blink 1s steps(2) infinite;
+  }
+  .preview {
+    border-left: 1px solid var(--line);
+    background: #050505;
+    padding: 22px 32px 28px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .preview .url {
+    display: inline-block;
+    margin-bottom: 28px;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 11px var(--mono);
+    color: var(--ink-dim);
+  }
+  .preview .hi {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  .preview .hi b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .preview .links {
+    display: flex;
+    gap: 14px;
+    margin: 14px 0 28px;
+    font: 11px var(--mono);
+    color: var(--ink-dim);
+  }
+  .preview h4 {
+    margin: 26px 0 6px;
+    font: 500 11px var(--mono);
+    color: var(--ink-dim);
+  }
+  .preview .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .preview .row b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .band {
     border-top: 1px solid var(--line);
-    vertical-align: top;
+    padding: 110px 0;
+    margin-top: 110px;
   }
+  .band + .band {
+    margin-top: 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+  h3 {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-dim);
+  }
+  .center {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .sites,
+  .items {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    gap: 1px;
+    background: var(--line);
+  }
+  .sites {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .site,
+  .item {
+    background: var(--ground);
+    padding: 22px 22px 24px;
+    transition: background 0.18s ease;
+  }
+  .site:hover,
+  .item:hover {
+    background: var(--raised);
+  }
+  .site b,
+  .item b {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .site code {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--accent-ink);
+  }
+  .site p,
+  .item p {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .checks span::before,
+  .list li::before {
+    content: "✓";
+    color: var(--ok);
+    margin-right: 10px;
+  }
+  .items {
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 40px;
+  }
+  .items:last-child {
+    margin-bottom: 0;
+  }
+  .item:last-child:nth-child(4n + 1) {
+    grid-column: span 4;
+  }
+  .item:last-child:nth-child(4n + 2) {
+    grid-column: span 3;
+  }
+  .item:last-child:nth-child(4n + 3) {
+    grid-column: span 2;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .item .kind {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+  .item p {
+    margin-top: 6px;
+  }
+  .item code {
+    display: block;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--ink-dim);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+  .list b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .list code {
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--raised);
+    padding: 32px;
+  }
+  .small {
+    margin: 30px 0 10px;
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+
+  .end {
+    text-align: center;
+    padding: 140px 0 150px;
+  }
+  .big {
+    font-size: clamp(40px, 6.4vw, 72px);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 14px 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition:
+      color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .secondary:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
   footer {
-    font-size: 0.85rem;
+    border-top: 1px solid var(--line);
+    padding: 36px 0 44px;
+    font-size: 13px;
+    color: var(--ink-dim);
   }
-  @media (max-width: 40rem) {
-    dl {
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .rise {
+    animation: rise 0.7s var(--ease) both;
+  }
+  .window.rise {
+    animation-delay: 0.15s;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--fx), var(--fy)) rotate(calc(var(--rot) + 24deg)) scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(var(--rot));
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before {
+      animation: none !important;
+      transition: none !important;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .items {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .item:last-child {
+      grid-column: auto !important;
+    }
+    .item:last-child:nth-child(odd) {
+      grid-column: span 2 !important;
+    }
+    .split,
+    .pair {
       grid-template-columns: 1fr;
     }
-    td:nth-child(2),
-    td:nth-child(4) {
+    .panes {
+      grid-template-columns: 1fr;
+    }
+    .preview {
       display: none;
+    }
+    .tile {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+    }
+  }
+  @media (max-width: 640px) {
+    .wrap {
+      padding: 0 16px;
+    }
+    .nav nav a:not(.gh) {
+      display: none;
+    }
+    .hero {
+      padding: 150px 16px 56px;
+    }
+    .tiles {
+      inset: 24px 16px auto;
+      height: 100px;
+    }
+    .tile {
+      top: 0 !important;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+    }
+    .tile:nth-child(n + 5) {
+      display: none;
+    }
+    .tile:nth-child(1) {
+      left: 4% !important;
+    }
+    .tile:nth-child(3) {
+      left: 30% !important;
+    }
+    .tile:nth-child(4) {
+      right: 30% !important;
+    }
+    .tile:nth-child(2) {
+      right: 4% !important;
+    }
+    .lead {
+      font-size: 17px;
+    }
+    .sites,
+    .items {
+      grid-template-columns: 1fr;
+    }
+    .item:last-child:nth-child(odd) {
+      grid-column: auto !important;
+    }
+    .band {
+      padding: 80px 0;
+      margin-top: 80px;
+    }
+    .end {
+      padding: 100px 0;
+    }
+    .term {
+      font-size: 12px;
+      padding: 18px 16px 20px;
+    }
+    .panel {
+      padding: 24px;
     }
   }
 </style>
