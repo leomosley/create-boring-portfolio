@@ -1,0 +1,7 @@
+{
+  "kind": "Analytics",
+  "description": "See how visitors use your Portfolio with Vercel Analytics",
+  "weight": 1,
+  "requires": ["vercel"],
+  "dependencies": ["@vercel/analytics@^2.0.1"]
+}

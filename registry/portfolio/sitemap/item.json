@@ -1,0 +1,6 @@
+{
+  "kind": "Artefact",
+  "description": "A sitemap so search engines find every page",
+  "weight": 1,
+  "default": true
+}
