@@ -10,7 +10,7 @@ test("--yes in an empty folder creates a Portfolio with a valid Config", async (
 })
 
 test("prompts for name, domain and bio", async () => {
-  const { json } = await cli(["site"], { answers: ["", "Ada", "ada.dev", "I **build** things."] })
+  const { json } = await cli(["site"], { answers: ["", "Ada", "ada.dev", "I **build** things.", ""] })
   expect(json("site/boring-portfolio.config.json")).toMatchObject({
     name: "Ada",
     domain: "ada.dev",
@@ -39,7 +39,7 @@ test.each([
 })
 
 test("asks for the GitHub username when it cannot be detected", async () => {
-  const r = await cli(["site"], { answers: ["ada", "", "", ""], http: github })
+  const r = await cli(["site"], { answers: ["ada", "", "", "", ""], http: github })
   expect(config(r)).toMatchObject({ name: "Ada Lovelace", links: ["github.com/ada", "www.linkedin.com/in/ada"] })
 })
 
@@ -50,6 +50,19 @@ test("falls back to plain defaults when GitHub is unreachable", async () => {
 })
 
 test("rejects a domain written with https://", async () => {
-  const r = await cli(["site"], { answers: ["", "Ada", "https://ada.dev", "ada.dev", ""] })
+  const r = await cli(["site"], { answers: ["", "Ada", "https://ada.dev", "ada.dev", "", ""] })
   expect(config(r)).toMatchObject({ domain: "ada.dev" })
+})
+
+test("adds a By page by default", async () => {
+  const r = await cli(["site", "--yes"])
+  expect(config(r).by).toEqual(["example.com"])
+  expect(r.files["site/by/src/pages/index.astro"]).toContain("config.by")
+  expect(r.calls).toContain("npm install @ site/by")
+})
+
+test("skips the By page when declined", async () => {
+  const r = await cli(["site"], { answers: ["", "", "", "", ["n", "enter"]] })
+  expect(config(r).by).toBeUndefined()
+  expect(Object.keys(r.files).some((f) => f.startsWith("site/by/"))).toBe(false)
 })

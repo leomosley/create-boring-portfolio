@@ -44,6 +44,9 @@ const validUrl = (value: string) =>
 export const ask = (yes: boolean, message: string, initial: string, validate?: typeof validUrl) =>
   yes ? Effect.succeed(initial) : Prompt.run(Prompt.String({ message, default: initial, ...(validate && { validate }) }))
 
+export const confirm = (yes: boolean, message: string, initial: boolean) =>
+  yes ? Effect.succeed(initial) : Prompt.run(Prompt.Confirm({ message, initial }))
+
 export const create = (dir: string, yes: boolean) =>
   Effect.gen(function* () {
     const path = yield* Path.Path
@@ -52,8 +55,13 @@ export const create = (dir: string, yes: boolean) =>
     const name = yield* ask(yes, "Name?", github.name)
     const domain = yield* ask(yes, "Domain?", github.domain || "example.com", validUrl)
     const bio = yield* ask(yes, "Bio?", github.bio || "I build things.")
+    const by = yield* confirm(yes, `Add a By page at by.${domain}?`, true)
     yield* writeTemplate("portfolio", dir)
-    yield* writeConfig(dir, { domain, name, bio, links: github.links })
+    yield* writeConfig(dir, { domain, name, bio, links: github.links, ...(by && { by: [domain] }) })
     yield* install(dir)
+    if (by) {
+      yield* writeTemplate("by", `${dir}/by`)
+      yield* install(`${dir}/by`)
+    }
     yield* Console.log(`\nDone. Next:\n  cd ${dir}\n  ${packageManager()} run dev\n\nEdit ${configFile} to change your Portfolio.`)
   })
