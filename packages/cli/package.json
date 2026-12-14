@@ -1,0 +1,23 @@
+{
+  "name": "create-boring-portfolio",
+  "version": "2.0.0",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-boring-portfolio": "dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "bun build src/index.ts --target node --outdir dist && bun scripts/schema.ts",
+    "dev": "bun --watch src/index.ts",
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.1",
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}
