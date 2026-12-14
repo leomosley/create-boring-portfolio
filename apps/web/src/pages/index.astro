@@ -1,0 +1,270 @@
+---
+import "@fontsource-variable/geist"
+import "@fontsource-variable/geist-mono"
+
+const description = "A boring portfolio in one command."
+const repo = "https://github.com/leomosley/create-boring-portfolio"
+const command = "npm create boring-portfolio@latest"
+const prompt = "Set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
+const sites = [
+  { name: "Portfolio", src: "/renders/portfolio.jpg", alt: "A dark Portfolio with a bio, work, projects and blog posts" },
+  { name: "By page", src: "/renders/by.jpg", alt: "A white By page on a phone, listing sites", phone: true },
+  { name: "Space", src: "/renders/space.jpg", alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
+]
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>create-boring-portfolio</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content="create-boring-portfolio" />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="ink">create-boring-portfolio</span>
+        <span>A boring portfolio in one command</span>
+      </div>
+      <nav>
+        <a href="/agents.md">agents.md</a>
+        <a href={repo}>GitHub</a>
+      </nav>
+    </header>
+
+    <section class="intro">
+      <p class="ink">A simple portfolio, set up in one command. Nothing clever, just your work.</p>
+      <p>
+        Run <button type="button" data-copy={command}><code>{command}</code></button>, or tell your agent to <button
+          type="button"
+          data-copy={prompt}>follow agents.md</button
+        >.
+      </p>
+    </section>
+
+    <div class="strip" tabindex="0" aria-label="Example sites">
+      {
+        sites.map((site) => (
+          <figure class:list={{ phone: site.phone }}>
+            <img src={site.src} alt={site.alt} />
+            <figcaption>{site.name}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="pager">
+      <span><span class="at">1</span> / {sites.length}</span>
+      <button type="button" data-step="-1" aria-label="Previous site">←</button>
+      <button type="button" data-step="1" aria-label="Next site">→</button>
+    </div>
+
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(button.dataset.copy!)
+          const shown = button.innerHTML
+          button.style.minWidth = `${button.offsetWidth}px`
+          button.textContent = "Copied"
+          setTimeout(() => ((button.innerHTML = shown), button.style.removeProperty("min-width")), 1500)
+        })
+    </script>
+
+    <script>
+      const strip = document.querySelector<HTMLElement>(".strip")!
+      const figures = [...strip.querySelectorAll("figure")]
+      const at = document.querySelector(".pager .at")!
+      const current = () => figures.findIndex((f) => f.offsetLeft + f.offsetWidth / 2 > strip.scrollLeft)
+      strip.addEventListener("scroll", () => (at.textContent = String(Math.max(current(), 0) + 1)), { passive: true })
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-step]"))
+        button.addEventListener("click", () => {
+          const next = figures[Math.min(Math.max(current() + Number(button.dataset.step), 0), figures.length - 1)]!
+          strip.scrollTo({ left: next.offsetLeft, behavior: "smooth" })
+        })
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --ground: #fff;
+    --frame: #f7f7f7;
+    --ink: #000;
+    --ink-soft: #6f6f6f;
+    --line: #f0f0f0;
+    --sans: "Geist Variable", -apple-system, "Helvetica Neue", sans-serif;
+    --mono: "Geist Mono Variable", ui-monospace, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --land: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink-soft);
+    font: 400 14px/1.43 var(--sans);
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ink {
+    color: var(--ink);
+  }
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.4s var(--ease);
+  }
+  a:hover {
+    color: var(--ink-soft);
+  }
+  a:focus-visible,
+  .intro button:focus-visible,
+  .strip:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+  }
+  header div {
+    display: flex;
+    flex-direction: column;
+  }
+  nav {
+    display: flex;
+    gap: 24px;
+  }
+  .intro {
+    max-width: 448px;
+    padding: 24px 16px 48px;
+  }
+  .intro p {
+    margin: 0 0 16px;
+  }
+  .intro button {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px dotted #aaa;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.4s var(--ease);
+  }
+  .intro button:hover {
+    border-bottom-color: var(--ink);
+  }
+  .intro code {
+    font: 13px/1.43 var(--mono);
+  }
+  .strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .strip::after {
+    content: "";
+    flex: none;
+    width: max(0px, calc(100vw - clamp(300px, 39vw, 560px) * 1.6 - 8px));
+  }
+  figure {
+    flex: none;
+    margin: 0;
+    scroll-snap-align: start;
+    animation: land 1.4s var(--land) both;
+  }
+  figure:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  figure:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  img {
+    display: block;
+    height: clamp(300px, 39vw, 560px);
+    width: auto;
+    background: var(--frame);
+    filter: brightness(0.97);
+  }
+  .phone img {
+    box-sizing: border-box;
+    width: clamp(240px, 32vw, 460px);
+    padding: 7% 0;
+    object-fit: contain;
+  }
+  figcaption {
+    margin-top: 12px;
+    padding-left: 16px;
+    font-size: 12px;
+    line-height: 1.33;
+    letter-spacing: 0.012em;
+  }
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+    padding: 4px 16px 48px;
+    font-size: 12px;
+    letter-spacing: 0.012em;
+  }
+  .pager button {
+    padding: 4px;
+    border: 0;
+    background: none;
+    font: 16px/1 var(--sans);
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.24s var(--ease);
+  }
+  .pager button:hover {
+    color: var(--ink-soft);
+  }
+  .pager button:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 2px;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translateX(14vw) scale(0.92);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    figure {
+      animation: none;
+    }
+    a,
+    .intro button,
+    .pager button {
+      transition: none;
+    }
+    .strip {
+      scroll-behavior: auto;
+    }
+  }
+  @media (max-width: 760px) {
+    header {
+      align-items: flex-start;
+    }
+    nav {
+      flex-direction: column;
+      gap: 0;
+      text-align: right;
+    }
+    .phone img {
+      width: 260px;
+    }
+  }
+</style>

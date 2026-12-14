@@ -1,37 +1,62 @@
-<h1 align="center">
-  create-boring-portfolio
-</h1>
+# create-boring-portfolio
 
-<p align="center">
-  A CLI tool to create a simple Next.js portfolio + blog.  
-</p>
+A boring portfolio in one command: a fast, minimal personal site you grow by adding Items.
 
-<p align="center">
-  Get started by running <code>npx create-boring-portfolio</code>
-</p>
-
-<div align="center">
-
-[![NPM version][npm-image]][npm-url]
-[![Downloads][downloads-image]][npm-url]
-
-</div>
-
-<h2 id="getting-started">Getting Started</h2>
-To scaffold a portfolio using `create-boring-portfolio`, run the command below:
-
-<br>
-
-```bash
-npx create-boring-portfolio
+```sh
+npm create boring-portfolio@latest
 ```
 
-Once you have initiated the process you will have to provide a name for your portfolio.
+It reads your GitHub profile, asks for your name, domain and bio, and builds an Astro site. Everything about you lives in one `boring-portfolio.config.json`, checked by a schema as you type.
 
-Then you will be prompted to enter your GitHub usename. This is so we can use the [GitHub API](https://docs.github.com/en/rest) to fetch the projects which you have selected to be showcased in the projects section of your portfolio.
+## What you get
 
-Finally you will be asked to provide the topic tag you would like to use to identify which projects should be showcased. By default this is set to `showcase`. 
+- **Portfolio**: your professional site. Dark, one column, Astro.
+- **By page**: a plain white page on `by.<your-domain>` listing everything you have made. On by default.
+- **Space**: an optional fun corner of the web on [Nekoweb](https://nekoweb.org), sharing your Portfolio's Config. Offered once you have a Portfolio.
 
-[downloads-image]: https://img.shields.io/npm/dm/create-boring-portfolio?color=364fc7&logoColor=364fc7
-[npm-url]: https://www.npmjs.com/package/create-boring-portfolio
-[npm-image]: https://img.shields.io/npm/v/create-boring-portfolio?color=0b7285&logoColor=0b7285
+## Items
+
+Pick Items when you create your Portfolio, or run the command again inside it to add more. The full list is on [create.boring-portfolio.dev](https://create.boring-portfolio.dev).
+
+- **Portfolio**: `blog`, `projects`, `work`, `github` (fills Projects from repos with a topic), `rss`, `sitemap`, `vercel`, `vercel-analytics`.
+- **Space**: `friends`, `music-player`, `r6`, `wordmark`, `background`.
+
+## Without prompts
+
+Every prompt has a flag:
+
+```sh
+npx create-boring-portfolio@latest portfolio \
+  --github ada --name "Ada" --domain ada.dev --bio "Engineer" \
+  --items blog,projects,github
+```
+
+| Flag | |
+| --- | --- |
+| `--yes` | Accept every default |
+| `--github`, `--name`, `--domain`, `--bio` | Answer those prompts |
+| `--no-by` | Skip the By page |
+| `--items` | Comma-separated Items, instead of the checklists |
+| `--space <domain>` | Inside a Portfolio: add a Space |
+
+Using a coding agent? Give it [agents.md](https://create.boring-portfolio.dev/agents.md).
+
+## Developing
+
+A bun and Turborepo monorepo:
+
+- `packages/cli`: the CLI, built with [Effect](https://effect.website)
+- `templates/`: the `portfolio`, `by` and `space` Templates
+- `registry/`: every Item, built into shadcn registry items that ship inside the CLI
+- `apps/web`: create.boring-portfolio.dev (boring-portfolio.dev redirects here)
+- `apps/example`: example.boring-portfolio.dev, a Portfolio made by the CLI with every Item
+- `apps/boring-portfolio.dev`: the Config and By page for by.boring-portfolio.dev
+
+```sh
+bun install
+bun run test       # CLI tests
+bun run typecheck
+bun run check      # builds every Template with all of its Items
+```
+
+`GLOSSARY.md` defines the words used throughout and `docs/adr/` records why things are the way they are.

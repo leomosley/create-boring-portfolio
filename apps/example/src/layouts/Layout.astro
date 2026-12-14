@@ -1,0 +1,108 @@
+---
+import "@fontsource-variable/manrope"
+import "@fontsource-variable/azeret-mono"
+import { config, handle, icon, label, plain, url } from "../lib/site"
+
+const { title = config.domain } = Astro.props
+const description = plain(config.bio)
+const head = Object.values(import.meta.glob<{ default: any }>("../head/*.astro", { eager: true }))
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(config.domain)} />
+    {head.map(({ default: Head }) => <Head />)}
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/">{config.name}</a>
+        <span class="muted">{handle}</span>
+      </header>
+      <slot />
+      <footer>
+        {
+          config.links.map((link) => {
+            const i = icon(link)
+            return (
+              <a href={url(link)} aria-label={label(link)}>
+                {i ? <svg viewBox="0 0 24 24" set:html={`<path d="${i.path}"/>`} /> : label(link)}
+              </a>
+            )
+          })
+        }
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0a0a0a;
+    --fg: #e5e5e5;
+    --muted: #a3a3a3;
+    --line: #262626;
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 "Manrope Variable", sans-serif;
+  }
+  main {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+  header,
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+  footer {
+    margin-top: auto;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  footer svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: var(--muted);
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--muted);
+  }
+  h2 {
+    font-size: 1.25rem;
+    margin: 0 0 0.5rem;
+  }
+  .muted,
+  time,
+  code {
+    color: var(--muted);
+    font-family: "Azeret Mono Variable", monospace;
+    font-size: 0.85em;
+  }
+</style>

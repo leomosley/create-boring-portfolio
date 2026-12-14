@@ -1,0 +1,6 @@
+{
+  "kind": "Section",
+  "description": "Posts written as Markdown files in blog/",
+  "weight": 3,
+  "default": true
+}

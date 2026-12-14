@@ -1,0 +1,15 @@
+---
+import { day, posts } from "../lib/blog"
+---
+
+<section>
+  <h2>Blog</h2>
+  {
+    posts.slice(0, 5).map((post) => (
+      <p>
+        <a href={`/blog/${post.slug}`}>{post.title}</a> <time>{day(post.date)}</time>
+      </p>
+    ))
+  }
+  <a href="/blog">All posts →</a>
+</section>

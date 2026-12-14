@@ -1,0 +1,7 @@
+{
+  "kind": "Section",
+  "description": "Links to your friends' sites",
+  "weight": 3,
+  "default": true,
+  "config": ["example.nekoweb.org"]
+}

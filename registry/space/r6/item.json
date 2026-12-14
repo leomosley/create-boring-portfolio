@@ -1,0 +1,7 @@
+{
+  "kind": "Widget",
+  "description": "Your Rainbow Six Siege rank and stats",
+  "weight": 2,
+  "requires": ["ansi-art", "draggable"],
+  "config": "username"
+}

@@ -1,0 +1,14 @@
+---
+import Layout from "../layouts/Layout.astro"
+import { config, markdown } from "../lib/site"
+
+// Sections are rendered in file name order, e.g. 20-work.astro before 30-projects.astro
+const sections = Object.entries(import.meta.glob<{ default: any }>("../sections/*.astro", { eager: true }))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, section]) => section.default)
+---
+
+<Layout>
+  <p>Hi, I'm <b>{config.name}</b>. <Fragment set:html={markdown(config.bio)} /></p>
+  {sections.map((Section) => <Section />)}
+</Layout>
