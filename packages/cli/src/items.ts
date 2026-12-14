@@ -1,5 +1,6 @@
 import { Console, Effect } from "effect"
 import { Prompt } from "effect/cli"
+import { type Flags, InvalidInput } from "./answers.ts"
 import * as Registry from "./registry.ts"
 import { Sh } from "./services.ts"
 
@@ -15,13 +16,21 @@ const checklist = (yes: boolean, message: string, items: ReadonlyArray<Registry.
 
 // Heavy Items are always offered; light ones keep their defaults unless the user customises extras.
 // Items already in the Site count as picked and are never added twice.
+// Items named with --items replace both checklists.
 export const choose = (
-  yes: boolean,
+  flags: Pick<Flags, "yes" | "items">,
   offered: ReadonlyArray<Registry.Item>,
   all: ReadonlyArray<Registry.Item>,
   present: ReadonlyArray<string> = [],
 ) =>
   Effect.gen(function* () {
+    const { yes } = flags
+    if (flags.items !== undefined) {
+      const unknown = flags.items.filter((name) => !offered.some((i) => i.name === name) && !present.includes(name))
+      if (unknown.length > 0)
+        return yield* new InvalidInput({ message: `--items: unknown Items ${unknown.join(", ")}. Choose from ${offered.map((i) => i.name).join(", ")}` })
+      return Registry.withRequired(all, flags.items).filter((i) => !present.includes(i.name))
+    }
     const byWeight = [...offered].sort((a, b) => b.weight - a.weight)
     const picked = yield* checklist(yes, "What should it have?", byWeight.filter(Registry.heavy), (i) => i.default === true)
     const light = byWeight.filter((i) => !Registry.heavy(i))

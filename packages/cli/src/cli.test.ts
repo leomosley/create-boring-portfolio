@@ -162,3 +162,36 @@ test("Space Items bring in hidden helpers and add examples under space", async (
   expect(root(r).space).toMatchObject({ friends: ["example.nekoweb.org"], "music-player": [{ name: "Song" }] })
   expect(r.output.join("")).not.toContain("ansi-art")
 })
+
+test("with every flag given the CLI asks nothing", async () => {
+  const flags = ["--github", "ada", "--name", "Ada", "--domain", "ada.dev", "--bio", "Hi", "--items", "blog,rss"]
+  const r = await cli(["site", ...flags], { http: github })
+  expect(r.exit._tag).toBe("Success")
+  expect(config(r)).toMatchObject({ name: "Ada", domain: "ada.dev", bio: "Hi", by: ["ada.dev"] })
+  expect(shadcn(r)).toEqual(["portfolio-blog", "portfolio-rss"])
+})
+
+test("--no-by skips the By page and --items pulls in what Items require", async () => {
+  const r = await cli(["site", "--yes", "--no-by", "--items", "github"])
+  expect(config(r).by).toBeUndefined()
+  expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-projects"])
+})
+
+test("rejects unknown Items and invalid flag values", async () => {
+  const unknown = await cli(["site", "--yes", "--items", "blgo"])
+  expect(String(unknown.exit)).toContain("unknown Items blgo")
+  const domain = await cli(["site", "--yes", "--domain", "https://ada.dev"])
+  expect(String(domain.exit)).toContain("--domain")
+  expect(Object.keys(domain.files)).toEqual([])
+})
+
+test("--space adds a Space without asking", async () => {
+  const r = await cli(["--space", "ada.nekoweb.org", "--items", "friends"], { files: portfolio() })
+  expect(root(r).space).toEqual({ domain: "ada.nekoweb.org", friends: ["example.nekoweb.org"] })
+})
+
+test("--items naming Space Items adds them to the Space", async () => {
+  const r = await cli(["--items", "r6"], { files: portfolio({ space: { domain: "ada.nekoweb.org" } }) })
+  expect(r.calls.find((c) => c.includes("shadcn"))).toContain("space-r6.json")
+  expect(root(r).space).toMatchObject({ r6: "username" })
+})
