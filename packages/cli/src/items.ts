@@ -41,9 +41,13 @@ export const choose = (
     return Registry.withRequired(all, [...picked, ...extras]).filter((i) => !present.includes(i.name))
   })
 
-// Each chosen Item that needs data gets its example entry
-export const examples = (items: ReadonlyArray<Registry.Item>) =>
-  Object.fromEntries(items.flatMap((i) => (i.config === undefined ? [] : [[i.name, i.config]])))
+// Each chosen Item that needs data gets its example entry; an Item a chosen Source fills starts empty instead
+export const examples = (items: ReadonlyArray<Registry.Item>) => {
+  const filled = items.filter((i) => i.kind === "Source").flatMap((i) => i.requires ?? [])
+  return Object.fromEntries(
+    items.flatMap((i) => (i.config === undefined ? [] : [[i.name, filled.includes(i.name) ? [] : i.config]])),
+  )
+}
 
 export const add = (dir: string, items: ReadonlyArray<Registry.Item>) =>
   Effect.gen(function* () {

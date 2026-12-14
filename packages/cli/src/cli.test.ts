@@ -73,7 +73,8 @@ const shadcn = (r: Awaited<ReturnType<typeof cli>>) =>
 test("--yes adds the default Items with example Config entries", async () => {
   const r = await cli(["site", "--yes"])
   expect(shadcn(r)).toEqual(["portfolio-blog", "portfolio-github", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
-  expect(config(r)).toMatchObject({ github: "showcase", projects: [{ name: "example" }] })
+  // github fills projects, so projects starts empty rather than with an example
+  expect(config(r)).toMatchObject({ github: "showcase", projects: [] })
   expect(config(r).work).toBeUndefined()
 })
 
@@ -120,7 +121,7 @@ test("inside a Portfolio --yes adds the default Items it does not have yet", asy
   expect(r.exit._tag).toBe("Success")
   // blog is already there, so it is not added again, but rss still counts it
   expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
-  expect(root(r)).toMatchObject({ name: "Ada", github: "showcase", projects: [{ name: "example" }] })
+  expect(root(r)).toMatchObject({ name: "Ada", github: "showcase", projects: [] })
   expect(Object.keys(r.files).some((f) => f.startsWith("site/"))).toBe(false)
 })
 
