@@ -7,13 +7,14 @@ import { Effect } from "effect"
 import { writeConfig, writeTemplate } from "../src/create.ts"
 import * as Items from "../src/items.ts"
 import * as Registry from "../src/registry.ts"
+import { layer } from "../src/services.ts"
 
-const run = <A, E>(effect: Effect.Effect<A, E, any>) => Effect.runPromise(effect.pipe(Effect.provide(NodeServices.layer)) as Effect.Effect<A, E>)
+const run = <A, E>(effect: Effect.Effect<A, E, any>) =>
+  Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeServices.layer)) as Effect.Effect<A, E>)
 
 const all = await run(Registry.items)
 const of = (template: Registry.Template) => all.filter((i) => i.template === template)
-const shadcn = (dir: string, template: Registry.Template) =>
-  $`npx --yes shadcn@4.24.1 add --yes ${of(template).map((i) => Registry.path(`${template}-${i.name}`))}`.cwd(dir).quiet()
+const shadcn = (dir: string, template: Registry.Template) => run(Items.add(dir, of(template)))
 
 const dir = await mkdtemp(`${tmpdir()}/boring-portfolio-check-`)
 console.log(`Checking Templates in ${dir}`)

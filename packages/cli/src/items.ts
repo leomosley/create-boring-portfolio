@@ -50,5 +50,6 @@ export const add = (dir: string, items: ReadonlyArray<Registry.Item>) =>
     if (items.length === 0) return
     yield* Console.log(`Adding ${items.map((i) => i.name).join(", ")}…`)
     const paths = items.map((i) => Registry.path(`${i.template}-${i.name}`))
-    yield* (yield* Sh)("npx", ["--yes", "shadcn@4.24.1", "add", "--yes", ...paths], dir)
+    // Naming the package explicitly stops an outer `npm create` or `npm exec` from leaking its own package in
+    yield* (yield* Sh)("npx", ["--yes", "--package=shadcn@4.24.1", "--", "shadcn", "add", "--yes", ...paths], dir)
   })
