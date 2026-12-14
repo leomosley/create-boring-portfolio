@@ -26,6 +26,15 @@ const Items = {
   github: Schema.NonEmptyString,
 }
 
+// Keys for Space Items, which live under space
+const SpaceItems = {
+  friends: Schema.Array(Url),
+  "music-player": Schema.Array(
+    Schema.Struct({ name: Schema.String, artist: Schema.String, src: Schema.String, art: Schema.optionalKey(Schema.String) }),
+  ),
+  r6: Schema.NonEmptyString,
+}
+
 export const Config = Schema.Struct({
   $schema: Schema.optionalKey(Schema.String),
   ...Core,
@@ -37,6 +46,7 @@ export const Config = Schema.Struct({
       name: Schema.optionalKey(Core.name),
       bio: Schema.optionalKey(Core.bio),
       links: Schema.optionalKey(Core.links),
+      ...Struct.map(SpaceItems, Schema.optionalKey),
     }),
   ),
 })

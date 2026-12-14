@@ -1,0 +1,27 @@
+name: Deploy Space to Nekoweb
+
+on:
+  push:
+    branches: [main]
+    paths: [space/**, boring-portfolio.config.json]
+  workflow_dispatch:
+
+concurrency:
+  group: nekoweb
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: node build.js
+        working-directory: space
+      - id: config
+        run: echo "domain=$(node -p "require('./boring-portfolio.config.json').space.domain")" >> "$GITHUB_OUTPUT"
+      - uses: indiefellas/deploy2nekoweb@v1.0.1
+        with:
+          nekoweb-api-key: ${{ secrets.NEKOWEB_API_KEY }}
+          nekoweb-domain: ${{ steps.config.outputs.domain }}
+          directory: space

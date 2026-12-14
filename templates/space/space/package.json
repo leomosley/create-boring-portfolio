@@ -1,0 +1,9 @@
+{
+  "name": "space",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && npx --yes serve ."
+  }
+}

@@ -109,3 +109,38 @@ test("customising extras offers the light Items", async () => {
     "portfolio-vercel",
   ])
 })
+
+const portfolio = (extra: object = {}) => ({
+  "boring-portfolio.config.json": JSON.stringify({ domain: "ada.dev", name: "Ada", bio: "Hi", links: ["github.com/ada"], ...extra }),
+})
+const root = (r: Awaited<ReturnType<typeof cli>>) => r.json("boring-portfolio.config.json")
+
+test("inside a Portfolio --yes adds the default Items it does not have yet", async () => {
+  const r = await cli(["--yes"], { files: { ...portfolio(), "blog/hello-world.md": "# hi" } })
+  expect(r.exit._tag).toBe("Success")
+  // blog is already there, so it is not added again, but rss still counts it
+  expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
+  expect(root(r)).toMatchObject({ name: "Ada", github: "showcase", projects: [{ name: "example" }] })
+  expect(Object.keys(r.files).some((f) => f.startsWith("site/"))).toBe(false)
+})
+
+test("refuses to run on an invalid Config", async () => {
+  const r = await cli(["--yes"], { files: portfolio({ lnks: [] }) })
+  expect(r.exit._tag).toBe("Failure")
+  expect(String(r.exit)).toContain("lnks")
+})
+
+test("adds a Space to a Portfolio without one", async () => {
+  const r = await cli([], { files: portfolio(), answers: [["down", "enter"], ""] })
+  expect(root(r).space).toEqual({ domain: "ada.nekoweb.org" })
+  expect(r.files["space/index.html"]).toContain("data-bio")
+  expect(r.files[".github/workflows/space.yml"]).toContain("NEKOWEB_API_KEY")
+  expect(r.files["space/widgets/.keep"]).toBe("")
+})
+
+test("never offers a second Space", async () => {
+  const r = await cli([], { files: portfolio({ space: { domain: "ada.nekoweb.org" } }), answers: [["enter"], "", ""] })
+  const output = r.output.join("")
+  expect(output).toContain("Add Items to the Space")
+  expect(output).not.toContain("Add a Space")
+})
