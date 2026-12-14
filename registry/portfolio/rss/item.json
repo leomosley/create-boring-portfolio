@@ -1,0 +1,8 @@
+{
+  "kind": "Artefact",
+  "description": "An RSS feed of your blog",
+  "weight": 1,
+  "default": true,
+  "requires": ["blog"],
+  "dependencies": ["@astrojs/rss@^4.0.20"]
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "Source",
+  "description": "Fill Projects from your GitHub repos with a topic",
+  "weight": 2,
+  "default": true,
+  "requires": ["projects"],
+  "config": "showcase"
+}

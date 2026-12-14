@@ -21,7 +21,7 @@ const index: Array<Item> = []
 
 for (const template of Template.literals) {
   await write(template, { name: template, type: "registry:item", files: await files(`${root}templates/${template}`) })
-  for (const source of await Array.fromAsync(new Glob(`${template}/*/item.json`).scan({ cwd: `${root}registry` }))) {
+  for (const source of (await Array.fromAsync(new Glob(`${template}/*/item.json`).scan({ cwd: `${root}registry` }))).sort()) {
     const name = source.split("/")[1]!
     const item = Schema.decodeUnknownSync(ItemSource)(await Bun.file(`${root}registry/${source}`).json())
     const { dependencies = [], devDependencies = [], envVars } = item

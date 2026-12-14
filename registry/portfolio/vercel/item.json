@@ -1,0 +1,5 @@
+{
+  "kind": "Host",
+  "description": "Deploy to Vercel",
+  "weight": 1
+}

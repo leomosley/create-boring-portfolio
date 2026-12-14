@@ -22,6 +22,8 @@ const Items = {
     }),
   ),
   projects: Schema.Array(Schema.Struct({ name: Schema.NonEmptyString, url: Url, description: Schema.String })),
+  // The topic that marks a repo as a project
+  github: Schema.NonEmptyString,
 }
 
 export const Config = Schema.Struct({
