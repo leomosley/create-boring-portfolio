@@ -1,15 +1,10 @@
 ---
 import "@fontsource-variable/inter"
 import Copy from "../components/Copy.astro"
-import { items } from "../lib/registry"
 
 const description = "A boring portfolio in one command."
 const repo = "https://github.com/leomosley/create-boring-portfolio"
 const create = "npm create boring-portfolio@latest"
-const groups = [
-  { title: "Portfolio", items: items.filter((i) => i.template === "portfolio") },
-  { title: "Space", items: items.filter((i) => i.template === "space") },
-]
 ---
 
 <html lang="en">
@@ -32,24 +27,6 @@ const groups = [
       <h1>A boring portfolio in one command.</h1>
       <p>Answer a few questions and get a small Astro site you can add to later.</p>
       <Copy text={create} label={`$ ${create}`} primary />
-
-      <h2>Items</h2>
-      <p>Pick them when you create the site, or run the command again inside it.</p>
-      {
-        groups.map((group) => (
-          <>
-            <h3>{group.title}</h3>
-            <ul>
-              {group.items.map((item) => (
-                <li>
-                  <code>{item.name}</code>
-                  <span>{item.description}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ))
-      }
 
       <h2>Coding agents</h2>
       <p>Point your agent at <a href="/agents.md">agents.md</a> and it can do the setup for you.</p>
@@ -133,38 +110,12 @@ const groups = [
   h2 + p {
     margin: 0;
   }
-  h3 {
-    margin: 32px 0 8px;
-    color: var(--ink-dim);
-    font-size: 13px;
-    font-weight: 500;
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  li {
-    display: grid;
-    grid-template-columns: 9rem 1fr;
-    gap: 16px;
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-  }
-  code {
-    font: 13px/1.7 var(--mono);
-    color: var(--ink);
-  }
   footer {
     margin-top: 120px;
     font-size: 13px;
     color: var(--ink-dim);
   }
   @media (max-width: 480px) {
-    li {
-      grid-template-columns: 1fr;
-      gap: 2px;
-    }
     header {
       margin-bottom: 80px;
     }
