@@ -5,6 +5,7 @@
   "packageManager": "bun@1.4.5",
   "workspaces": [
     "apps/*",
+    "apps/boring-portfolio.dev/by",
     "packages/*",
     "templates/*"
   ],

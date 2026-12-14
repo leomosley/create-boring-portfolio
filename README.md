@@ -48,7 +48,9 @@ A bun and Turborepo monorepo:
 - `packages/cli`: the CLI, built with [Effect](https://effect.website)
 - `templates/`: the `portfolio`, `by` and `space` Templates
 - `registry/`: every Item, built into shadcn registry items that ship inside the CLI
-- `apps/web`: create.boring-portfolio.dev
+- `apps/web`: create.boring-portfolio.dev (boring-portfolio.dev redirects here)
+- `apps/example`: example.boring-portfolio.dev, a Portfolio made by the CLI with every Item
+- `apps/boring-portfolio.dev`: the Config and By page for by.boring-portfolio.dev
 
 ```sh
 bun install

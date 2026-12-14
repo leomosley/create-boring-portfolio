@@ -1,0 +1,35 @@
+---
+import { config, url } from "../lib/site"
+
+type Project = { name: string; url: string; description: string }
+
+// Sources such as the github Item add projects from src/sources/projects/
+const sourced = Object.values(import.meta.glob<{ default: ReadonlyArray<Project> }>("../sources/projects/*.ts", { eager: true }))
+const projects: ReadonlyArray<Project> = [...config.projects, ...sourced.flatMap((source) => source.default)]
+---
+
+<section>
+  <h2>Projects</h2>
+  <div class="projects">
+    {
+      projects.map((project) => (
+        <div>
+          <a href={url(project.url)}>{project.name}</a>
+          <p class="muted">{project.description}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 1rem;
+  }
+  p {
+    margin: 0.25rem 0 0;
+    font-family: inherit;
+  }
+</style>

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://create.boring-portfolio.dev/schema.json",
+  "domain": "example.boring-portfolio.dev",
+  "name": "leo",
+  "bio": "Student @ UoP",
+  "links": [
+    "github.com/leomosley",
+    "www.linkedin.com/in/leo-mosley-22b7b229b"
+  ],
+  "work": [
+    {
+      "name": "Example",
+      "url": "example.com",
+      "role": "Software Engineer",
+      "from": "2024"
+    }
+  ],
+  "projects": [],
+  "github": "showcase"
+}

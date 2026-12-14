@@ -1,0 +1,16 @@
+{
+  "$schema": "https://create.boring-portfolio.dev/schema.json",
+  "domain": "boring-portfolio.dev",
+  "name": "boring portfolio",
+  "bio": "A boring portfolio in one command.",
+  "links": [
+    "github.com/leomosley/create-boring-portfolio",
+    "x.com/leomosly"
+  ],
+  "by": [
+    "create.boring-portfolio.dev",
+    "example.boring-portfolio.dev",
+    "mosly.dev",
+    "mosly.space"
+  ]
+}
