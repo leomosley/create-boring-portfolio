@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · halaska.com</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap">
+<style>
+  :root {
+    --taste-ground: #fff;
+    --taste-frame: #f7f7f7;
+    --taste-ink: #000;
+    --taste-ink-soft: #6f6f6f;
+    --taste-line: #f0f0f0;
+    --taste-sans: "Geist", -apple-system, "Helvetica Neue", sans-serif;
+    --taste-mono: "Geist Mono", ui-monospace, monospace;
+    --taste-pill: 0 0 0 1px #f0f0f0, 0 8px 24px rgba(0,0,0,.06);
+    --taste-ease: cubic-bezier(.22, 1, .36, 1);
+    --taste-land: cubic-bezier(.16, 1, .3, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · halaska.com
+Source:   https://halaska.com, desktop 1440 wide · captured 2026-12-14
+Feels:    a quiet studio page; small even text in black and one grey, and the work filling an edge-to-edge strip
+Rules:    - Ink #000 and #6f6f6f only, on #fff; picture frames #f7f7f7; hairlines 1px #f0f0f0
+          - Every line is Geist 400 at 14/20, tracking 0.01em; names 500; nothing above 24px on the page
+          - Header: name over a grey tagline at left, links at right; intro in two columns, each ≈ 32% of the width
+          - The picture strip bleeds past both edges, frames ≈ 560 tall with 8px gaps, square corners, no captions
+          - Pills only: radius 999, white, ring 1px #f0f0f0 plus 0 8px 24px rgba(0,0,0,.06)
+          - Frames land from 14vw right at scale .92 over 1.4s cubic-bezier(.16,1,.3,1); link colour fades 0.4s
+Swaps:    none: Geist and Geist Mono are open licence
+Avoid:    headings, large type, colour, rounded cards, borders around pictures, any shadow but the pill's
+source.png is the reference: not committed, remove it before sharing
+-->
+
+<template id="source" data-name="Source · halaska.com first screen, 1440×900" data-w="720">
+  <style>
+    :host { display: block; background: #fff; color: #6f6f6f; font: 12px/1.5 var(--taste-sans); }
+    img { display: block; width: 100%; height: auto; }
+    p { margin: 0; padding: 10px 14px; }
+  </style>
+  <img src="source.png" alt="The first screen of halaska.com: small text in two columns above a strip of large work images">
+  <p>https://halaska.com · desktop at 1440 × 900, shown at half size</p>
+</template>
+
+<template id="palette" data-name="Palette · white, a frame grey, black and one grey" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; overflow: hidden; outline: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 14px; height: 14px; margin-bottom: 8px; outline: 1px solid #d9d9d9; }
+    .role { color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip"><div style="flex:52;background:#fff"></div><div style="flex:40;background:#f7f7f7"></div><div style="flex:3;background:#f0f0f0"></div><div style="flex:3;background:#6f6f6f"></div><div style="flex:2;background:#000"></div></div>
+    <div class="keys">
+      <div><i style="background:#fff"></i>#ffffff<div class="role">ground</div></div>
+      <div><i style="background:#f7f7f7"></i>#f7f7f7<div class="role">picture frames</div></div>
+      <div><i style="background:#f0f0f0"></i>#f0f0f0<div class="role">hairlines, pill ring</div></div>
+      <div><i style="background:#6f6f6f"></i>#6f6f6f<div class="role">most text</div></div>
+      <div><i style="background:#000"></i>#000000<div class="role">names, lead line, links</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Geist and Geist Mono" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
+    .aa { font-size: 120px; line-height: .8; letter-spacing: -0.03em; }
+    .set { font-size: 14px; line-height: 20px; letter-spacing: .01em; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 22px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 20px; }
+    .weights span { font: 400 12px var(--taste-sans); color: var(--taste-ink-soft); }
+    .name { grid-column: 1 / -1; margin-top: 14px; font-size: 12px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+    <div class="weights">
+      <div style="font-weight:500">Field Office <span>500 · names in lists, the studio name</span></div>
+      <div style="font-weight:400">Field Office <span>400 · everything else</span></div>
+      <div style="font-family:var(--taste-mono);font-size:16px">field-office --open <span>mono · code, if any</span></div>
+    </div>
+    <div class="name">Geist, Geist Mono · both open licence</div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · quote to caption" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 200px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="row"><span style="font: 400 24px/1.33 var(--taste-sans); letter-spacing: -0.01em">“They made a hard thing feel calm.”</span><span class="label">quote · 400 · 24/32 · −0.01em</span></div>
+  <div class="row"><span style="font: 400 14px/1.43 var(--taste-sans); letter-spacing: .01em">We plan, draw and build small software for people who care.</span><span class="label">lead · 400 · 14/20 · 0.01em · black</span></div>
+  <div class="row"><span style="font: 400 14px/1.43 var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft)">Two people, one table, a lot of tea.</span><span class="label">body · 400 · 14/20 · 0.01em · grey</span></div>
+  <div class="row"><span style="font: 500 14px/1.43 var(--taste-sans); letter-spacing: .01em">Field Office</span><span class="label">name · 500 · 14/20 · 0.01em</span></div>
+  <div class="row"><span style="font: 400 12px/1.33 var(--taste-sans); letter-spacing: .012em; color: var(--taste-ink-soft)">Lisbon 10:12 am</span><span class="label">caption · 400 · 12/16 · 0.012em</span></div>
+</template>
+
+<template id="signature" data-name="Signature · small text over an edge-to-edge strip of work" data-w="960" data-h="620">
+  <style>
+    :host { display: block; height: 100%; overflow: hidden; background: var(--taste-ground); color: var(--taste-ink-soft); font: 400 14px/1.43 var(--taste-sans); letter-spacing: .01em; }
+    header { display: flex; justify-content: space-between; padding: 16px; }
+    header b { display: block; color: var(--taste-ink); font-weight: 400; }
+    nav { display: flex; gap: 24px; color: var(--taste-ink); }
+    .intro { display: grid; grid-template-columns: 310px 310px; gap: 32px; padding: 20px 16px 36px; }
+    .intro p { margin: 0 0 12px; }
+    .intro .lead { color: var(--taste-ink); }
+    .strip { display: flex; gap: 8px; height: 330px; }
+    .f { flex: none; height: 100%; background: var(--taste-frame); position: relative; overflow: hidden; animation: land 1.4s var(--taste-land) both; }
+    .f:nth-child(2) { animation-delay: .08s; } .f:nth-child(3) { animation-delay: .16s; }
+    @keyframes land { from { opacity: 0; transform: translateX(14vw) scale(.92); } }
+    @media (prefers-reduced-motion: reduce) { .f { animation: none; } }
+    .app { width: 280px; display: grid; place-items: center; }
+    .phone { width: 120px; padding: 14px 12px; background: #fafafa; font-size: 7px; color: #999; }
+    .phone b { display: block; font: 500 22px/1 var(--taste-sans); color: #222; margin: 8px 0 12px; }
+    .phone i { display: block; height: 5px; margin: 6px 0; background: #e8e8e8; }
+    .phone u { display: block; margin-top: 14px; height: 18px; border-radius: 999px; background: #777; }
+    .scene { width: 440px; background: linear-gradient(170deg, #f4c27a 0%, #c0783d 34%, #5b3622 70%, #1d130e 100%); }
+    .scene::before { content: ""; position: absolute; inset: 22% 14% 30% 30%; background: linear-gradient(120deg, #3a4a6a, #6c7fa6 55%, #d9785a); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    .scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: radial-gradient(40px 46px at 10% 80%, #120c08 98%, transparent), radial-gradient(44px 52px at 30% 90%, #120c08 98%, transparent), radial-gradient(40px 46px at 52% 84%, #120c08 98%, transparent), radial-gradient(46px 52px at 74% 92%, #120c08 98%, transparent), radial-gradient(40px 46px at 94% 82%, #120c08 98%, transparent); }
+    .wall { width: 200px; background: linear-gradient(180deg, #e9e6e0, #cfc9be); }
+  </style>
+  <header><span><b>Field Office</b>Software, drawn and built</span><nav><span>Work</span><span>Studio</span><span>Say hello</span></nav></header>
+  <div class="intro">
+    <div><p class="lead">We help small teams work out what to make, then we draw it and build it, end to end.</p><p>One studio from first sketch to launch, so the whole thing reads as one.</p></div>
+    <p>Run by two designers who still write the code. Based in Lisbon, working anywhere.</p>
+  </div>
+  <div class="strip">
+    <div class="f app"><div class="phone">Balance<b>0.00</b><i></i><i style="width:70%"></i><i></i><u></u></div></div>
+    <div class="f scene" role="img" aria-label="A lit concrete hall with a large screen and an audience in silhouette"></div>
+    <div class="f wall"></div>
+  </div>
+</template>
+
+<template id="links" data-name="Link · nav and inline, rest and hover" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px; font: 400 14px/1.43 var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft); }
+    .g { display: grid; grid-template-columns: 70px auto auto; gap: 14px 28px; align-items: baseline; }
+    .l { font-size: 12px; }
+    a { color: var(--taste-ink); text-decoration: none; transition: color .4s var(--taste-ease); }
+    a:hover, a.h { color: var(--taste-ink-soft); }
+    a.u { color: var(--taste-ink-soft); text-decoration: underline; text-decoration-color: #d9d9d9; text-underline-offset: 3px; }
+    a.u:hover, a.u.h { color: var(--taste-ink); }
+    a:focus-visible { outline: 1px solid #000; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+  <div class="g">
+    <span></span><span class="l">rest</span><span class="l">hover</span>
+    <span class="l">nav</span><a href="#">Studio</a><a class="h" href="#">Studio</a>
+    <span class="l">footer</span><a class="u" href="#">Notes</a><a class="u h" href="#">Notes</a>
+  </div>
+</template>
+
+<template id="pill" data-name="Button · pill, rest, hover and press" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 36px 28px; font-family: var(--taste-sans); }
+    .g { display: flex; gap: 22px; align-items: center; }
+    button { font: 400 16px/1 var(--taste-sans); color: var(--taste-ink); background: #fff; border: 0; border-radius: 999px; padding: 14px 20px; box-shadow: var(--taste-pill); cursor: pointer; transition: background-color .2s ease, transform .25s cubic-bezier(.4,0,.2,1); }
+    button sup { font-size: 9px; letter-spacing: .016em; color: var(--taste-ink-soft); margin-left: 3px; }
+    button:hover, button.h { background: #f5f5f5; }
+    button:active, button.p { transform: scale(.97); }
+    button:focus-visible { outline: 1px solid #000; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="g"><button type="button">Every project<sup>41</sup></button><button class="h" type="button">Every project<sup>41</sup></button><button class="p" type="button">Every project<sup>41</sup></button></div>
+</template>
+
+<template id="row" data-name="List row · name, note and services" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px; font: 400 14px/1.43 var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft); }
+    .cap { font-size: 12px; margin-bottom: 16px; }
+    a { display: grid; grid-template-columns: 150px 1fr auto; gap: 16px; padding: 12px 0; border-top: 1px solid var(--taste-line); color: inherit; text-decoration: none; transition: color .4s var(--taste-ease); }
+    a:last-child { border-bottom: 1px solid var(--taste-line); }
+    b { color: var(--taste-ink); font-weight: 500; }
+    b::after { content: " ↗"; font-weight: 400; font-size: 12px; }
+    a:hover { color: var(--taste-ink); }
+    a:focus-visible { outline: 1px solid #000; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+  <div class="cap">Clients</div>
+  <a href="#"><b>Northwind</b><span>Shipping software, 40 staff</span><span>Product, web</span></a>
+  <a href="#"><b>Tallow</b><span>Candles, sold online</span><span>Brand, shop</span></a>
+  <a href="#"><b>Orbit Lab</b><span>Climate data for farms</span><span>Product, design system</span></a>
+</template>
+
+<template id="pager" data-name="Pager · count and arrows" data-w="320">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px; font: 400 12px/1.33 var(--taste-sans); letter-spacing: .012em; color: var(--taste-ink-soft); }
+    .g { display: flex; align-items: center; justify-content: space-between; }
+    .r { display: flex; align-items: center; gap: 18px; }
+    button { font: 16px/1 var(--taste-sans); background: none; border: 0; padding: 4px; color: var(--taste-ink); cursor: pointer; transition: color .24s var(--taste-ease); }
+    button:hover { color: var(--taste-ink-soft); }
+    button:focus-visible { outline: 1px solid #000; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="g"><span>Kind words</span><div class="r"><span>2 / 5</span><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button></div></div>
+</template>
+
+<template id="motion" data-name="Motion · frames land from the right" data-w="640" data-h="260">
+  <style>
+    :host { display: block; position: relative; height: 100%; overflow: hidden; background: var(--taste-ground); }
+    .strip { display: flex; gap: 8px; height: 200px; padding-top: 28px; }
+    .f { flex: none; width: 260px; height: 100%; background: var(--taste-frame); }
+    .f:nth-child(2) { background: linear-gradient(170deg, #f4c27a, #8c5130 60%, #2a1a12); }
+    .on .f { animation: land 1.4s var(--taste-land) both; }
+    .on .f:nth-child(2) { animation-delay: .08s; } .on .f:nth-child(3) { animation-delay: .16s; }
+    @keyframes land { from { opacity: 0; transform: translateX(14vw) scale(.92); } }
+    @media (prefers-reduced-motion: reduce) { .on .f { animation: none; } }
+    .pause { position: absolute; right: 12px; bottom: 8px; font: 12px var(--taste-sans); background: none; border: 0; color: var(--taste-ink-soft); cursor: pointer; }
+    .pause:focus-visible { outline: 1px solid #000; outline-offset: 2px; }
+  </style>
+  <div class="strip"><div class="f"></div><div class="f"></div><div class="f"></div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const strip = root.querySelector('.strip'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    let paused = false
+    const run = () => { if (paused) return; strip.classList.remove('on'); strip.offsetWidth; strip.classList.add('on') }
+    run()
+    const id = setInterval(run, 3600)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="application" data-name="Application · newsletter sign-up" data-w="460">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px; font: 400 14px/1.43 var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft); }
+    p { margin: 0 0 4px; }
+    p:first-child { color: var(--taste-ink); }
+    form { display: flex; gap: 8px; margin-top: 20px; }
+    input { flex: 1; min-width: 0; font: inherit; color: var(--taste-ink); padding: 12px 18px; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+    input:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #000; }
+    button { font: inherit; color: var(--taste-ink); background: #fff; border: 0; border-radius: 999px; padding: 12px 18px; box-shadow: var(--taste-pill); cursor: pointer; transition: background-color .2s ease; }
+    button:hover { background: #f5f5f5; }
+    button:focus-visible { outline: 1px solid #000; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <p>Notes, about once a month.</p>
+  <p>What we made, what broke, what we would do again.</p>
+  <form onsubmit="return false"><input type="email" placeholder="you@studio.com" aria-label="Email"><button type="submit">Subscribe</button></form>
+</template>
+</body>
+</html>

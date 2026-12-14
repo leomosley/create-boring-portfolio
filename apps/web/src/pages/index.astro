@@ -1,10 +1,17 @@
 ---
-import "@fontsource-variable/inter"
-import Copy from "../components/Copy.astro"
+import "@fontsource-variable/geist"
+import "@fontsource-variable/geist-mono"
+import Install from "../components/Install.astro"
 
 const description = "A boring portfolio in one command."
 const repo = "https://github.com/leomosley/create-boring-portfolio"
-const create = "npm create boring-portfolio@latest"
+const command = "npm create boring-portfolio@latest"
+const prompt = "Set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
+const sites = [
+  { name: "Portfolio", src: "/renders/portfolio.jpg", alt: "A dark Portfolio with a bio, work, projects and blog posts" },
+  { name: "By page", src: "/renders/by.jpg", alt: "A white By page on a phone, listing sites", phone: true },
+  { name: "Space", src: "/renders/space.jpg", alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
+]
 ---
 
 <html lang="en">
@@ -18,111 +25,227 @@ const create = "npm create boring-portfolio@latest"
     <link rel="canonical" href={Astro.site} />
   </head>
   <body>
-    <main>
-      <header>
-        <span>boring portfolio</span>
+    <header>
+      <div>
+        <span class="ink">create-boring-portfolio</span>
+        <span>A boring portfolio in one command</span>
+      </div>
+      <nav>
+        <a href="/agents.md">agents.md</a>
         <a href={repo}>GitHub</a>
-      </header>
+      </nav>
+    </header>
 
-      <h1>A boring portfolio in one command.</h1>
-      <p>Answer a few questions and get a small Astro site you can add to later.</p>
-      <Copy text={create} label={`$ ${create}`} primary />
+    <section class="intro">
+      <div>
+        <p class="ink">
+          A small personal site you set up with one command. It reads your GitHub profile and asks a few questions,
+          then builds a fast Astro site.
+        </p>
+        <p>
+          Run it again inside the site to add a blog, projects or analytics. A By page listing what you have made comes
+          with it, and a Space on Nekoweb is there if you want one.
+        </p>
+      </div>
+      <Install command={command} prompt={prompt} />
+    </section>
 
-      <h2>Coding agents</h2>
-      <p>Point your agent at <a href="/agents.md">agents.md</a> and it can do the setup for you.</p>
+    <div class="strip" tabindex="0" aria-label="Example sites">
+      {
+        sites.map((site) => (
+          <figure class:list={{ phone: site.phone }}>
+            <img src={site.src} alt={site.alt} />
+            <figcaption>{site.name}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="pager">
+      <span><span class="at">1</span> / {sites.length}</span>
+      <button type="button" data-step="-1" aria-label="Previous site">←</button>
+      <button type="button" data-step="1" aria-label="Next site">→</button>
+    </div>
 
-      <footer>MIT · <a href="https://mosly.dev">leo</a></footer>
-    </main>
+    <script>
+      const strip = document.querySelector<HTMLElement>(".strip")!
+      const figures = [...strip.querySelectorAll("figure")]
+      const at = document.querySelector(".pager .at")!
+      const current = () => figures.findIndex((f) => f.offsetLeft + f.offsetWidth / 2 > strip.scrollLeft)
+      strip.addEventListener("scroll", () => (at.textContent = String(Math.max(current(), 0) + 1)), { passive: true })
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-step]"))
+        button.addEventListener("click", () => {
+          const next = figures[Math.min(Math.max(current() + Number(button.dataset.step), 0), figures.length - 1)]!
+          strip.scrollTo({ left: next.offsetLeft, behavior: "smooth" })
+        })
+    </script>
   </body>
 </html>
 
 <style is:global>
   :root {
-    --ground: #000;
-    --card: #0d0d0d;
-    --ink: #f5f5f5;
-    --ink-soft: #a3a3a3;
-    --ink-dim: #737373;
-    --line: rgba(255, 255, 255, 0.08);
-    --line-strong: rgba(255, 255, 255, 0.14);
-    --accent: oklch(0.571 0.21 264);
-    --accent-hover: oklch(0.62 0.2 264);
-    --accent-ink: oklch(0.68 0.17 264);
-    --sans: "Inter Variable", -apple-system, system-ui, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    color-scheme: dark;
+    --ground: #fff;
+    --frame: #f7f7f7;
+    --ink: #000;
+    --ink-soft: #6f6f6f;
+    --line: #f0f0f0;
+    --sans: "Geist Variable", -apple-system, "Helvetica Neue", sans-serif;
+    --mono: "Geist Mono Variable", ui-monospace, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --land: cubic-bezier(0.16, 1, 0.3, 1);
   }
   body {
     margin: 0;
     background: var(--ground);
     color: var(--ink-soft);
-    font: 400 15px/1.55 var(--sans);
+    font: 400 14px/1.43 var(--sans);
+    letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
   }
-  main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 28px 16px 48px;
+  .ink {
+    color: var(--ink);
+  }
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.4s var(--ease);
+  }
+  a:hover {
+    color: var(--ink-soft);
+  }
+  a:focus-visible,
+  .strip:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
   }
   header {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 120px;
-    font-size: 14px;
+    gap: 16px;
+    padding: 16px;
   }
-  header span {
-    color: var(--ink);
-    font-weight: 600;
+  header div {
+    display: flex;
+    flex-direction: column;
   }
-  a {
-    color: var(--ink-soft);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 4px;
-    transition: color 0.18s ease;
+  nav {
+    display: flex;
+    gap: 24px;
   }
-  a:hover {
-    color: var(--ink);
+  .intro {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 448px));
+    gap: 32px;
+    align-items: start;
+    padding: 24px 16px 48px;
   }
-  a:focus-visible {
-    outline: 2px solid var(--accent-ink);
-    outline-offset: 3px;
+  .intro p {
+    margin: 0 0 12px;
   }
-  h1 {
-    margin: 0 0 16px;
-    color: var(--ink);
-    font-size: clamp(36px, 8vw, 48px);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    font-weight: 600;
+  .strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  h1 + p {
-    margin: 0 0 28px;
-    font-size: 18px;
+  .strip::-webkit-scrollbar {
+    display: none;
   }
-  h2 {
-    margin: 120px 0 8px;
-    color: var(--ink);
-    font-size: 20px;
-    letter-spacing: -0.02em;
-    font-weight: 600;
+  .strip::after {
+    content: "";
+    flex: none;
+    width: max(0px, calc(100vw - clamp(300px, 39vw, 560px) * 1.6 - 8px));
   }
-  h2 + p {
+  figure {
+    flex: none;
     margin: 0;
+    scroll-snap-align: start;
+    animation: land 1.4s var(--land) both;
   }
-  footer {
-    margin-top: 120px;
-    font-size: 13px;
-    color: var(--ink-dim);
+  figure:nth-child(2) {
+    animation-delay: 0.08s;
   }
-  @media (max-width: 480px) {
-    header {
-      margin-bottom: 80px;
+  figure:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  img {
+    display: block;
+    height: clamp(300px, 39vw, 560px);
+    width: auto;
+    background: var(--frame);
+    filter: brightness(0.97);
+  }
+  .phone img {
+    box-sizing: border-box;
+    width: clamp(240px, 32vw, 460px);
+    padding: 7% 0;
+    object-fit: contain;
+  }
+  figcaption {
+    margin-top: 12px;
+    padding-left: 16px;
+    font-size: 12px;
+    line-height: 1.33;
+    letter-spacing: 0.012em;
+  }
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+    padding: 4px 16px 48px;
+    font-size: 12px;
+    letter-spacing: 0.012em;
+  }
+  .pager button {
+    padding: 4px;
+    border: 0;
+    background: none;
+    font: 16px/1 var(--sans);
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.24s var(--ease);
+  }
+  .pager button:hover {
+    color: var(--ink-soft);
+  }
+  .pager button:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 2px;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translateX(14vw) scale(0.92);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    a {
+    figure {
+      animation: none;
+    }
+    a,
+    .pager button {
       transition: none;
+    }
+    .strip {
+      scroll-behavior: auto;
+    }
+  }
+  @media (max-width: 760px) {
+    header {
+      align-items: flex-start;
+    }
+    nav {
+      flex-direction: column;
+      gap: 0;
+      text-align: right;
+    }
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .phone img {
+      width: 260px;
     }
   }
 </style>
