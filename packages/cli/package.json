@@ -8,7 +8,7 @@
   },
   "files": ["dist"],
   "scripts": {
-    "build": "bun build src/index.ts --target node --outdir dist && bun scripts/schema.ts && bun scripts/registry.ts",
+    "build": "rm -rf dist && bun build src/index.ts --target node --outdir dist && bun scripts/schema.ts && bun scripts/registry.ts",
     "dev": "bun --watch src/index.ts",
     "typecheck": "tsc",
     "test": "bun test",
