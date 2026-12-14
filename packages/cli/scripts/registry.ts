@@ -3,7 +3,7 @@ import { Schema } from "effect"
 import { dir, ItemSource, Template, type Item } from "../src/registry.ts"
 
 const root = new URL("../../../", import.meta.url).pathname
-const skip = /(^|\/)(node_modules|dist|\.astro)\/|boring-portfolio\.config\.json$|^item\.json$|\.gitkeep$/
+const skip = /(^|\/)(node_modules|dist|\.astro|\.turbo)\/|boring-portfolio\.config\.json$|^item\.json$|\.gitkeep$/
 
 const files = async (from: string) => {
   const paths = await Array.fromAsync(new Glob("**").scan({ cwd: from, dot: true }))

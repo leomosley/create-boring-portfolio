@@ -195,3 +195,9 @@ test("--items naming Space Items adds them to the Space", async () => {
   expect(r.calls.find((c) => c.includes("shadcn"))).toContain("space-r6.json")
   expect(root(r).space).toMatchObject({ r6: "username" })
 })
+
+test("refuses to create a Portfolio in a folder that is not empty", async () => {
+  const r = await cli(["site", "--yes"], { files: { "site/notes.txt": "keep me" } })
+  expect(String(r.exit)).toContain("site is not empty")
+  expect(Object.keys(r.files)).toEqual(["site/notes.txt"])
+})

@@ -46,6 +46,9 @@ export const validUrl = (value: string) =>
 export const create = (dir: string, flags: Flags) =>
   Effect.gen(function* () {
     const path = yield* Path.Path
+    const fs = yield* FileSystem.FileSystem
+    if ((yield* fs.exists(dir)) && (yield* fs.readDirectory(dir)).length > 0)
+      return yield* new InvalidInput({ message: `${dir} is not empty. Choose a new folder, or run inside a Portfolio to add to it.` })
     const { yes } = flags
     const detected = flags.github ?? Option.getOrElse(yield* detect, () => "")
     const login = detected || (yield* text(yes, { message: "GitHub username?", initial: "", given: undefined, flag: "github" }))
