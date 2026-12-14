@@ -1,0 +1,95 @@
+---
+const { command, prompt } = Astro.props as { command: string; prompt: string }
+---
+
+<div class="install">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-text={command}>Command</button>
+    <button type="button" role="tab" aria-selected="false" data-text={prompt}>Prompt</button>
+  </div>
+  <button class="copy" type="button" aria-label="Copy">
+    <code>{command}</code>
+    <span>Copy</span>
+  </button>
+</div>
+
+<script>
+  for (const install of document.querySelectorAll<HTMLElement>(".install")) {
+    const tabs = [...install.querySelectorAll<HTMLButtonElement>("[role=tab]")]
+    const code = install.querySelector("code")!
+    const state = install.querySelector(".copy span")!
+    for (const tab of tabs)
+      tab.addEventListener("click", () => {
+        for (const other of tabs) other.setAttribute("aria-selected", String(other === tab))
+        code.textContent = tab.dataset.text!
+        state.textContent = "Copy"
+      })
+    install.querySelector(".copy")!.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(code.textContent!)
+      state.textContent = "Copied"
+      setTimeout(() => (state.textContent = "Copy"), 1500)
+    })
+  }
+</script>
+
+<style>
+  .tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .tabs button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 400 12px/1.33 var(--sans);
+    letter-spacing: 0.012em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 0.4s var(--ease);
+  }
+  .tabs button[aria-selected="true"],
+  .tabs button:hover {
+    color: var(--ink);
+  }
+  .copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 12px 12px 12px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ground);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 8px 24px rgba(0, 0, 0, 0.06);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .copy:hover {
+    background: #fafafa;
+  }
+  code {
+    font: 13px/1.5 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .copy span {
+    flex: none;
+    font: 400 12px/1.33 var(--sans);
+    color: var(--ink-soft);
+  }
+  button:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tabs button,
+    .copy {
+      transition: none;
+    }
+  }
+</style>
