@@ -37,17 +37,16 @@ const sites = [
     </header>
 
     <section class="intro">
-      <div>
-        <p class="ink">
-          A small personal site you set up with one command. It reads your GitHub profile and asks a few questions,
-          then builds a fast Astro site.
-        </p>
-        <p>
-          Run it again inside the site to add a blog, projects or analytics. A By page listing what you have made comes
-          with it, and a Space on Nekoweb is there if you want one.
-        </p>
-      </div>
-      <Install command={command} prompt={prompt} />
+      <p class="ink">
+        Born out of my hate for setting up templates by hand and for over-complicated AI slop portfolios,
+        boring-portfolio makes you a simple portfolio that lets your work speak for itself.
+      </p>
+      <Install
+        rows={[
+          { label: "Command", text: command },
+          { label: "Prompt", text: prompt, shown: "Set up my portfolio by following agents.md" },
+        ]}
+      />
     </section>
 
     <div class="strip" tabindex="0" aria-label="Example sites">
@@ -132,14 +131,11 @@ const sites = [
     gap: 24px;
   }
   .intro {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 448px));
-    gap: 32px;
-    align-items: start;
+    max-width: 448px;
     padding: 24px 16px 48px;
   }
   .intro p {
-    margin: 0 0 12px;
+    margin: 0 0 24px;
   }
   .strip {
     display: flex;
@@ -239,10 +235,6 @@ const sites = [
       flex-direction: column;
       gap: 0;
       text-align: right;
-    }
-    .intro {
-      grid-template-columns: 1fr;
-      gap: 16px;
     }
     .phone img {
       width: 260px;
