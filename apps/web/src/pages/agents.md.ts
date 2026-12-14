@@ -42,6 +42,11 @@ cd portfolio && npm run build
 
 Then \`npm run dev\` to preview it. The By page is a separate site in \`portfolio/by/\` with the same commands.
 
+## 5. Deploy it
+
+The Portfolio is a static Astro site: deploy the folder to any static host. On Vercel, add the \`vercel\` Item and import the repo.
+The By page is a second site: deploy it from the \`by/\` folder (on Vercel, a second project with \`by\` as its root directory) and point \`by.<domain>\` at it.
+
 ## Adding to it later
 
 Run the CLI inside the Portfolio folder:
