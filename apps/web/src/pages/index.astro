@@ -1,7 +1,6 @@
 ---
 import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"
-import Install from "../components/Install.astro"
 
 const description = "A boring portfolio in one command."
 const repo = "https://github.com/leomosley/create-boring-portfolio"
@@ -38,12 +37,12 @@ const sites = [
 
     <section class="intro">
       <p class="ink">A simple portfolio, set up in one command. Nothing clever, just your work.</p>
-      <Install
-        rows={[
-          { label: "Command", text: command },
-          { label: "Prompt", text: prompt, shown: "Set up my portfolio by following agents.md" },
-        ]}
-      />
+      <p>
+        Run <button type="button" data-copy={command}><code>{command}</code></button>, or tell your agent to <button
+          type="button"
+          data-copy={prompt}>follow agents.md</button
+        >.
+      </p>
     </section>
 
     <div class="strip" tabindex="0" aria-label="Example sites">
@@ -61,6 +60,17 @@ const sites = [
       <button type="button" data-step="-1" aria-label="Previous site">←</button>
       <button type="button" data-step="1" aria-label="Next site">→</button>
     </div>
+
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(button.dataset.copy!)
+          const shown = button.innerHTML
+          button.style.minWidth = `${button.offsetWidth}px`
+          button.textContent = "Copied"
+          setTimeout(() => ((button.innerHTML = shown), button.style.removeProperty("min-width")), 1500)
+        })
+    </script>
 
     <script>
       const strip = document.querySelector<HTMLElement>(".strip")!
@@ -109,6 +119,7 @@ const sites = [
     color: var(--ink-soft);
   }
   a:focus-visible,
+  .intro button:focus-visible,
   .strip:focus-visible {
     outline: 1px solid var(--ink);
     outline-offset: 3px;
@@ -132,7 +143,25 @@ const sites = [
     padding: 24px 16px 48px;
   }
   .intro p {
-    margin: 0 0 24px;
+    margin: 0 0 16px;
+  }
+  .intro button {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px dotted #aaa;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.4s var(--ease);
+  }
+  .intro button:hover {
+    border-bottom-color: var(--ink);
+  }
+  .intro code {
+    font: 13px/1.43 var(--mono);
   }
   .strip {
     display: flex;
@@ -217,6 +246,7 @@ const sites = [
       animation: none;
     }
     a,
+    .intro button,
     .pager button {
       transition: none;
     }
