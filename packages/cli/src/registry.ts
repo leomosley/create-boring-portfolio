@@ -8,7 +8,8 @@ export const Kind = Schema.Literals(["Section", "Widget", "Source", "Artefact", 
 
 // What a maintainer writes in an Item's item.json
 export const ItemSource = Schema.Struct({
-  kind: Kind,
+  // Helpers have no kind: they are only installed as something another Item requires
+  kind: Schema.optionalKey(Kind),
   description: Schema.String,
   // Heavy Items (weight above 1) are offered first; light ones only when customising extras
   weight: Schema.Number,
@@ -33,6 +34,18 @@ export const items = Effect.gen(function* () {
 })
 
 export const heavy = (item: Item) => item.weight > 1
+
+export const listed = (item: Item) => item.kind !== undefined
+
+const Files = Schema.Struct({ files: Schema.Array(Schema.Struct({ target: Schema.String, content: Schema.String })) })
+
+// The files an Item or Template writes, with targets relative to where it is added
+export const files = (name: string) =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem
+    const { files } = Schema.decodeUnknownSync(Files)(JSON.parse(yield* fs.readFileString(path(name))))
+    return files.map((file) => ({ ...file, target: file.target.replace(/^~\//, "") }))
+  })
 
 // Adds every Item a chosen Item requires, so a combination can never be broken
 export const withRequired = (all: ReadonlyArray<Item>, chosen: ReadonlyArray<string>): ReadonlyArray<Item> => {

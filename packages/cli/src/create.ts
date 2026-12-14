@@ -9,29 +9,26 @@ import { Sh } from "./services.ts"
 export const configFile = "boring-portfolio.config.json"
 const schemaUrl = "https://unpkg.com/create-boring-portfolio/dist/schema.json"
 
-const RegistryFiles = Schema.Struct({ files: Schema.Array(Schema.Struct({ target: Schema.String, content: Schema.String })) })
-
 // Writes a Template's files into a folder; shadcn cannot create a Site in an empty folder
 export const writeTemplate = (template: Registry.Template, dir: string) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
     const path = yield* Path.Path
-    const { files } = Schema.decodeUnknownSync(RegistryFiles)(JSON.parse(yield* fs.readFileString(Registry.path(template))))
-    for (const file of files) {
-      const to = path.join(dir, file.target.replace(/^~\//, ""))
+    for (const file of yield* Registry.files(template)) {
+      const to = path.join(dir, file.target)
       yield* fs.makeDirectory(path.dirname(to), { recursive: true })
       yield* fs.writeFileString(to, file.content)
     }
   })
 
-export const writeConfig = (dir: string, config: Config) =>
+export const writeConfig = (dir: string, config: unknown) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
     const valid = Schema.decodeUnknownSync(Config)(config, { onExcessProperty: "error" })
     yield* fs.writeFileString(`${dir}/${configFile}`, `${JSON.stringify({ $schema: schemaUrl, ...valid }, null, 2)}\n`)
   })
 
-const packageManager = () => (process.env.npm_config_user_agent || "npm").split("/")[0]!
+export const packageManager = () => (process.env.npm_config_user_agent || "npm").split("/")[0]!
 
 export const install = (dir: string) =>
   Effect.gen(function* () {
@@ -58,7 +55,7 @@ export const create = (dir: string, yes: boolean) =>
     const bio = yield* ask(yes, "Bio?", github.bio || "I build things.")
     const by = yield* confirm(yes, `Add a By page at by.${domain}?`, true)
     const all = yield* Registry.items
-    const items = yield* Items.choose(yes, all.filter((i) => i.template === "portfolio"), all)
+    const items = yield* Items.choose(yes, all.filter((i) => i.template === "portfolio" && Registry.listed(i)), all)
     yield* writeTemplate("portfolio", dir)
     yield* writeConfig(dir, { domain, name, bio, links: github.links, ...Items.examples(items), ...(by && { by: [domain] }) })
     yield* install(dir)

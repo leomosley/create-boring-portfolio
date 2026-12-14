@@ -13,16 +13,23 @@ const checklist = (yes: boolean, message: string, items: ReadonlyArray<Registry.
         }),
       )
 
-// Heavy Items are always offered; light ones keep their defaults unless the user customises extras
-export const choose = (yes: boolean, offered: ReadonlyArray<Registry.Item>, all: ReadonlyArray<Registry.Item>) =>
+// Heavy Items are always offered; light ones keep their defaults unless the user customises extras.
+// Items already in the Site count as picked and are never added twice.
+export const choose = (
+  yes: boolean,
+  offered: ReadonlyArray<Registry.Item>,
+  all: ReadonlyArray<Registry.Item>,
+  present: ReadonlyArray<string> = [],
+) =>
   Effect.gen(function* () {
     const byWeight = [...offered].sort((a, b) => b.weight - a.weight)
     const picked = yield* checklist(yes, "What should it have?", byWeight.filter(Registry.heavy), (i) => i.default === true)
     const light = byWeight.filter((i) => !Registry.heavy(i))
-    const fits = (i: Registry.Item) => i.default === true && (i.requires ?? []).every((r) => picked.includes(r))
+    const fits = (i: Registry.Item) =>
+      i.default === true && (i.requires ?? []).every((r) => picked.includes(r) || present.includes(r))
     const customise = light.length > 0 && !yes && (yield* Prompt.run(Prompt.Confirm({ message: "Customise extras?", initial: false })))
     const extras = customise ? yield* checklist(false, "Which extras?", light, fits) : light.filter(fits).map((i) => i.name)
-    return Registry.withRequired(all, [...picked, ...extras])
+    return Registry.withRequired(all, [...picked, ...extras]).filter((i) => !present.includes(i.name))
   })
 
 // Each chosen Item that needs data gets its example entry

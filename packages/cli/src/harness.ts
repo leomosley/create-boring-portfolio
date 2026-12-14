@@ -1,4 +1,5 @@
 import { Glob } from "bun"
+import { dirname } from "node:path"
 import { NodeServices } from "@effect/platform-node"
 import { Effect, FileSystem, Layer, Terminal } from "effect"
 import { TestTerminal } from "effect/testing"
@@ -25,7 +26,7 @@ export const cli = (args: ReadonlyArray<string>, fakes: Fakes = {}) =>
     const fs = yield* FileSystem.FileSystem
     const cwd = yield* fs.makeTempDirectoryScoped()
     for (const [file, content] of Object.entries(fakes.files ?? {})) {
-      yield* fs.makeDirectory(`${cwd}/${file}/..`, { recursive: true })
+      yield* fs.makeDirectory(dirname(`${cwd}/${file}`), { recursive: true })
       yield* fs.writeFileString(`${cwd}/${file}`, content)
     }
     const terminal = yield* TestTerminal.make({ open: true })
