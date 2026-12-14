@@ -131,8 +131,8 @@ test("refuses to run on an invalid Config", async () => {
 })
 
 test("adds a Space to a Portfolio without one", async () => {
-  const r = await cli([], { files: portfolio(), answers: [["down", "enter"], ""] })
-  expect(root(r).space).toEqual({ domain: "ada.nekoweb.org" })
+  const r = await cli([], { files: portfolio(), answers: [["down", "enter"], "", ""] })
+  expect(root(r).space).toMatchObject({ domain: "ada.nekoweb.org" })
   expect(r.files["space/index.html"]).toContain("data-bio")
   expect(r.files[".github/workflows/space.yml"]).toContain("NEKOWEB_API_KEY")
   expect(r.files["space/widgets/.keep"]).toBe("")
@@ -143,4 +143,22 @@ test("never offers a second Space", async () => {
   const output = r.output.join("")
   expect(output).toContain("Add Items to the Space")
   expect(output).not.toContain("Add a Space")
+})
+
+test("Space Items bring in hidden helpers and add examples under space", async () => {
+  // Select "Add a Space", keep the domain, then also tick music-player (second heavy Item)
+  const keys = ["down", "down", "down", "space", "enter"]
+  const r = await cli([], { files: portfolio(), answers: [["down", "enter"], "", keys] })
+  const added = r.calls.find((c) => c.includes("shadcn"))?.match(/space-[a-z-]+(?=\.json)/g)
+  expect(added).toEqual([
+    "space-ansi-art",
+    "space-background",
+    "space-draggable",
+    "space-friends",
+    "space-music-player",
+    "space-wordmark",
+  ])
+  expect(r.calls.find((c) => c.includes("shadcn"))).toEndWith("@ space")
+  expect(root(r).space).toMatchObject({ friends: ["example.nekoweb.org"], "music-player": [{ name: "Song" }] })
+  expect(r.output.join("")).not.toContain("ansi-art")
 })
