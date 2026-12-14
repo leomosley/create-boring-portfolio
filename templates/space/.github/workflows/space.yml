@@ -2,7 +2,7 @@ name: Deploy Space to Nekoweb
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     paths: [space/**, boring-portfolio.config.json]
   workflow_dispatch:
 
