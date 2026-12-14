@@ -1,6 +1,7 @@
-import { Console, Effect, FileSystem, Path, Schema } from "effect"
+import { Console, Effect, FileSystem, Option, Path, Schema } from "effect"
 import { Prompt } from "effect/cli"
-import { Config } from "./config.ts"
+import { Config, Url } from "./config.ts"
+import { detect, profile } from "./github.ts"
 import * as Registry from "./registry.ts"
 import { Sh } from "./services.ts"
 
@@ -37,17 +38,22 @@ export const install = (dir: string) =>
     yield* (yield* Sh)(packageManager(), ["install"], dir)
   })
 
-export const ask = (yes: boolean, message: string, initial: string) =>
-  yes ? Effect.succeed(initial) : Prompt.run(Prompt.String({ message, default: initial }))
+const validUrl = (value: string) =>
+  Schema.is(Url)(value) ? Effect.succeed(value) : Effect.fail("Write it without https://, e.g. example.com")
+
+export const ask = (yes: boolean, message: string, initial: string, validate?: typeof validUrl) =>
+  yes ? Effect.succeed(initial) : Prompt.run(Prompt.String({ message, default: initial, ...(validate && { validate }) }))
 
 export const create = (dir: string, yes: boolean) =>
   Effect.gen(function* () {
     const path = yield* Path.Path
-    const name = yield* ask(yes, "Name?", path.basename(path.resolve(dir)))
-    const domain = yield* ask(yes, "Domain?", "example.com")
-    const bio = yield* ask(yes, "Bio?", "I build things.")
+    const login = Option.getOrElse(yield* detect, () => "") || (yield* ask(yes, "GitHub username?", ""))
+    const github = login ? yield* profile(login) : { name: path.basename(path.resolve(dir)), bio: "", domain: "", links: [] }
+    const name = yield* ask(yes, "Name?", github.name)
+    const domain = yield* ask(yes, "Domain?", github.domain || "example.com", validUrl)
+    const bio = yield* ask(yes, "Bio?", github.bio || "I build things.")
     yield* writeTemplate("portfolio", dir)
-    yield* writeConfig(dir, { domain, name, bio, links: [] })
+    yield* writeConfig(dir, { domain, name, bio, links: github.links })
     yield* install(dir)
     yield* Console.log(`\nDone. Next:\n  cd ${dir}\n  ${packageManager()} run dev\n\nEdit ${configFile} to change your Portfolio.`)
   })
