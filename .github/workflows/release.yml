@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  # npm trusted publishing signs in with GitHub's OIDC token, so no npm secret is stored
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Tag matches the CLI version
+        run: test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./packages/cli/package.json').version")"
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run check
+      - run: npm publish --provenance --access public
+        working-directory: packages/cli
