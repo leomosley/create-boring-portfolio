@@ -2,6 +2,7 @@ import { Console, Effect, FileSystem, Option, Path, Schema } from "effect"
 import { Prompt } from "effect/cli"
 import { Config, Url } from "./config.ts"
 import { detect, profile } from "./github.ts"
+import * as Items from "./items.ts"
 import * as Registry from "./registry.ts"
 import { Sh } from "./services.ts"
 
@@ -56,9 +57,12 @@ export const create = (dir: string, yes: boolean) =>
     const domain = yield* ask(yes, "Domain?", github.domain || "example.com", validUrl)
     const bio = yield* ask(yes, "Bio?", github.bio || "I build things.")
     const by = yield* confirm(yes, `Add a By page at by.${domain}?`, true)
+    const all = yield* Registry.items
+    const items = yield* Items.choose(yes, all.filter((i) => i.template === "portfolio"), all)
     yield* writeTemplate("portfolio", dir)
-    yield* writeConfig(dir, { domain, name, bio, links: github.links, ...(by && { by: [domain] }) })
+    yield* writeConfig(dir, { domain, name, bio, links: github.links, ...Items.examples(items), ...(by && { by: [domain] }) })
     yield* install(dir)
+    yield* Items.add(dir, items)
     if (by) {
       yield* writeTemplate("by", `${dir}/by`)
       yield* install(`${dir}/by`)

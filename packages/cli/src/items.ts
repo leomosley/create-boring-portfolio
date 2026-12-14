@@ -1,0 +1,38 @@
+import { Console, Effect } from "effect"
+import { Prompt } from "effect/cli"
+import * as Registry from "./registry.ts"
+import { Sh } from "./services.ts"
+
+const checklist = (yes: boolean, message: string, items: ReadonlyArray<Registry.Item>, selected: (i: Registry.Item) => boolean) =>
+  yes || items.length === 0
+    ? Effect.succeed(items.filter(selected).map((i) => i.name))
+    : Prompt.run(
+        Prompt.MultiSelect({
+          message,
+          choices: items.map((i) => ({ title: i.name, description: i.description, value: i.name, selected: selected(i) })),
+        }),
+      )
+
+// Heavy Items are always offered; light ones keep their defaults unless the user customises extras
+export const choose = (yes: boolean, offered: ReadonlyArray<Registry.Item>, all: ReadonlyArray<Registry.Item>) =>
+  Effect.gen(function* () {
+    const byWeight = [...offered].sort((a, b) => b.weight - a.weight)
+    const picked = yield* checklist(yes, "What should it have?", byWeight.filter(Registry.heavy), (i) => i.default === true)
+    const light = byWeight.filter((i) => !Registry.heavy(i))
+    const fits = (i: Registry.Item) => i.default === true && (i.requires ?? []).every((r) => picked.includes(r))
+    const customise = light.length > 0 && !yes && (yield* Prompt.run(Prompt.Confirm({ message: "Customise extras?", initial: false })))
+    const extras = customise ? yield* checklist(false, "Which extras?", light, fits) : light.filter(fits).map((i) => i.name)
+    return Registry.withRequired(all, [...picked, ...extras])
+  })
+
+// Each chosen Item that needs data gets its example entry
+export const examples = (items: ReadonlyArray<Registry.Item>) =>
+  Object.fromEntries(items.flatMap((i) => (i.config === undefined ? [] : [[i.name, i.config]])))
+
+export const add = (dir: string, items: ReadonlyArray<Registry.Item>) =>
+  Effect.gen(function* () {
+    if (items.length === 0) return
+    yield* Console.log(`Adding ${items.map((i) => i.name).join(", ")}…`)
+    const paths = items.map((i) => Registry.path(`${i.template}-${i.name}`))
+    yield* (yield* Sh)("npx", ["--yes", "shadcn@4.24.1", "add", "--yes", ...paths], dir)
+  })

@@ -1,0 +1,6 @@
+{
+  "kind": "Section",
+  "description": "Where you have worked",
+  "weight": 3,
+  "config": [{ "name": "Example", "url": "example.com", "role": "Software Engineer", "from": "2024" }]
+}
