@@ -1,18 +1,17 @@
-import { Console, Data, Effect, FileSystem, Schema } from "effect"
+import { Console, Effect, FileSystem, Schema } from "effect"
 import { Prompt } from "effect/cli"
+import { type Flags, InvalidInput, text } from "./answers.ts"
 import { Config } from "./config.ts"
-import { configFile, install, writeConfig, writeTemplate } from "./create.ts"
+import { configFile, install, validUrl, writeConfig, writeTemplate } from "./create.ts"
 import * as Items from "./items.ts"
 import * as Registry from "./registry.ts"
-
-export class InvalidConfig extends Data.TaggedError("InvalidConfig")<{ readonly message: string }> {}
 
 export const readConfig = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
   const raw = yield* fs.readFileString(configFile)
   return yield* Effect.try({
     try: () => Schema.decodeUnknownSync(Config)(JSON.parse(raw), { onExcessProperty: "error" }),
-    catch: (error) => new InvalidConfig({ message: `${configFile} is invalid:\n${error}` }),
+    catch: (error) => new InvalidInput({ message: `${configFile} is invalid:\n${error}` }),
   })
 })
 
@@ -30,25 +29,29 @@ const missing = (template: Registry.Template, dir: string) =>
     return { all: all.filter((i) => i.template === template), offered, present }
   })
 
-const addItems = (config: Config, template: "portfolio" | "space", yes: boolean) =>
+const addItems = (config: Config, template: "portfolio" | "space", flags: Flags) =>
   Effect.gen(function* () {
     const dir = template === "space" ? "space" : "."
     const { all, offered, present } = yield* missing(template, dir)
     if (offered.length === 0) return yield* Console.log("Every Item is already added.")
-    const items = yield* Items.choose(yes, offered, all, present)
+    const items = yield* Items.choose(flags, offered, all, present)
     const examples = Items.examples(items)
     yield* writeConfig(".", template === "space" ? { ...config, space: { ...examples, ...config.space } } : { ...examples, ...config })
     yield* Items.add(dir, items)
   })
 
-const addSpace = (config: Config, yes: boolean) =>
+const addSpace = (config: Config, flags: Flags) =>
   Effect.gen(function* () {
     const login = config.links.find((link) => link.startsWith("github.com/"))?.split("/")[1] ?? "you"
-    const domain = yes
-      ? `${login}.nekoweb.org`
-      : yield* Prompt.run(Prompt.String({ message: "Space domain?", default: `${login}.nekoweb.org` }))
+    const domain = yield* text(flags.yes, {
+      message: "Space domain?",
+      initial: `${login}.nekoweb.org`,
+      given: flags.space,
+      flag: "space",
+      validate: validUrl,
+    })
     const { all, offered } = yield* missing("space", "space")
-    const items = yield* Items.choose(yes, offered, all)
+    const items = yield* Items.choose(flags, offered, all)
     yield* writeTemplate("space", ".")
     yield* writeConfig(".", { ...config, space: { domain, ...Items.examples(items) } })
     yield* Items.add("space", items)
@@ -57,20 +60,31 @@ const addSpace = (config: Config, yes: boolean) =>
     )
   })
 
+// With flags the action is implied: --space adds a Space, --items naming Space Items adds to the Space
+const implied = (config: Config, flags: Flags, all: ReadonlyArray<Registry.Item>) => {
+  if (flags.space !== undefined) return () => addSpace(config, flags)
+  const space = flags.items?.every((name) => all.some((i) => i.template === "space" && i.name === name))
+  if (config.space && flags.items?.length && space) return () => addItems(config, "space", flags)
+  if (flags.yes || flags.items !== undefined) return () => addItems(config, "portfolio", flags)
+  return undefined
+}
+
 // Run inside a Portfolio: add Items to it or its Space, or add a Space if there is none
-export const existing = (yes: boolean) =>
+export const existing = (flags: Flags) =>
   Effect.gen(function* () {
     const config = yield* readConfig
+    if (flags.space !== undefined && config.space) return yield* new InvalidInput({ message: "--space: this Portfolio already has a Space" })
     const choices = config.space
       ? [
-          { title: "Add Items to the Portfolio", value: () => addItems(config, "portfolio", yes) },
-          { title: "Add Items to the Space", value: () => addItems(config, "space", yes) },
+          { title: "Add Items to the Portfolio", value: () => addItems(config, "portfolio", flags) },
+          { title: "Add Items to the Space", value: () => addItems(config, "space", flags) },
         ]
       : [
-          { title: "Add Items", value: () => addItems(config, "portfolio", yes) },
-          { title: "Add a Space", value: () => addSpace(config, yes) },
+          { title: "Add Items", value: () => addItems(config, "portfolio", flags) },
+          { title: "Add a Space", value: () => addSpace(config, flags) },
         ]
-    const action = yes ? choices[0]!.value : yield* Prompt.run(Prompt.Select({ message: "What next?", choices }))
+    const action =
+      implied(config, flags, yield* Registry.items) ?? (yield* Prompt.run(Prompt.Select({ message: "What next?", choices })))
     yield* action()
     yield* install(".")
   })
