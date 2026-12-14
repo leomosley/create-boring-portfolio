@@ -1,0 +1,7 @@
+{
+  "kind": "Widget",
+  "description": "A music player with text-art album covers; add your own songs",
+  "weight": 3,
+  "requires": ["ansi-art", "draggable"],
+  "config": [{ "name": "Song", "artist": "Artist", "src": "/songs/song.mp3", "art": "/art/song.txt" }]
+}

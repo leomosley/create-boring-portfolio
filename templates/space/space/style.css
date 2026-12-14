@@ -51,3 +51,46 @@ footer {
   border: 1px solid #262626;
   border-radius: 0.5rem;
 }
+
+.card p {
+  margin: 0;
+}
+
+.card button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.art {
+  margin: 0 0 0.5rem;
+  font-size: 6px;
+  line-height: 6px;
+}
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  color: #161616;
+  font-size: 15px;
+  line-height: 18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}

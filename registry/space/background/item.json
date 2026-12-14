@@ -1,0 +1,6 @@
+{
+  "kind": "Widget",
+  "description": "A slowly drifting text-art background",
+  "weight": 2,
+  "default": true
+}
