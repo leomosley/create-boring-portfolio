@@ -8,7 +8,7 @@ import { Sh } from "./services.ts"
 
 export const configFile = "boring-portfolio.config.json"
 export const agents = "Using a coding agent? Give it https://create.boring-portfolio.dev/agents.md"
-const schemaUrl = "https://unpkg.com/create-boring-portfolio/dist/schema.json"
+const schemaUrl = "https://create.boring-portfolio.dev/schema.json"
 
 // Writes a Template's files into a folder; shadcn cannot create a Site in an empty folder
 export const writeTemplate = (template: Registry.Template, dir: string) =>
