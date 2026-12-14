@@ -1,42 +1,93 @@
 ---
-const { text } = Astro.props as { text: string }
+const { text, label = text, primary = false } = Astro.props as { text: string; label?: string; primary?: boolean }
 ---
 
-<button class="copy" data-copy={text} type="button">
-  <code>{text}</code>
-  <span class="muted">copy</span>
+<button class:list={["copy", { primary }]} data-copy={text} type="button">
+  <code>{label}</code>
+  <span class="state">Copy</span>
 </button>
 
 <script>
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
     button.addEventListener("click", async () => {
       await navigator.clipboard.writeText(button.dataset.copy!)
-      const label = button.querySelector("span")!
-      label.textContent = "copied"
-      setTimeout(() => (label.textContent = "copy"), 1500)
+      const state = button.querySelector(".state")!
+      state.textContent = "Copied"
+      setTimeout(() => (state.textContent = "Copy"), 1500)
     })
 </script>
 
 <style>
   .copy {
-    display: flex;
-    justify-content: space-between;
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-    width: 100%;
-    padding: 0.75rem 1rem;
-    background: var(--panel);
+    gap: 14px;
+    max-width: 100%;
+    padding: 12px 14px 12px 18px;
     border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    color: var(--fg);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
     cursor: pointer;
     text-align: left;
+    transition:
+      transform 0.18s ease,
+      background 0.18s ease,
+      border-color 0.18s ease;
   }
   .copy:hover {
-    border-color: var(--muted);
+    border-color: var(--line-strong);
+  }
+  .copy:active {
+    transform: scale(0.98);
+  }
+  .copy:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
   }
   code {
-    color: var(--fg);
-    font-size: 0.9rem;
+    font: 13px/1.5 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .state {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    font: 500 12px/1.5 var(--sans);
+    color: var(--ink-soft);
+  }
+  .primary {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 14px 14px 20px;
+  }
+  .primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+  .primary code {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .primary .state {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+  @media (max-width: 640px) {
+    .copy {
+      gap: 10px;
+      padding-left: 14px;
+    }
+    .primary code {
+      font-size: 12px;
+      white-space: nowrap;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copy {
+      transition: none;
+    }
   }
 </style>

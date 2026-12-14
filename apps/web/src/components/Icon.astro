@@ -1,0 +1,33 @@
+---
+const { name, size = 22 } = Astro.props as { name: string; size?: number }
+
+// One drawn glyph per Item, stroked on a 24 grid
+const glyphs: Record<string, { color: string; d: string }> = {
+  blog: { color: "#f5f5f5", d: "M6 4h12v16H6zM9 9h6M9 13h6M9 17h3" },
+  projects: { color: "#a78bfa", d: "M4 7h6l2 2h8v10H4zM4 7V5h5" },
+  work: { color: "#f5f5f5", d: "M4 8h16v11H4zM9 8V5h6v3M4 13h16" },
+  github: { color: "#60a5fa", d: "M7 4v10M7 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6M17 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6M17 12c0 4-10 2-10 6" },
+  rss: { color: "#fb923c", d: "M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14" },
+  sitemap: { color: "#4ade80", d: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M4 12h16M12 4c-4 5-4 11 0 16M12 4c4 5 4 11 0 16" },
+  vercel: { color: "#f5f5f5", d: "M12 19V6M6 11l6-6 6 6M5 19h14" },
+  "vercel-analytics": { color: "#60a5fa", d: "M5 19v-6M10 19V8M15 19v-9M20 19V5" },
+  friends: { color: "#f472b6", d: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 19c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 14c2 .5 3 2.5 3 5" },
+  "music-player": { color: "#a78bfa", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0" },
+  r6: { color: "#facc15", d: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4" },
+  wordmark: { color: "#f5f5f5", d: "M4 6h4v4H4zM10 6h4v4h-4zM16 6h4v4h-4zM4 14h4v4H4zM16 14h4v4h-4z" },
+  background: { color: "#4ade80", d: "M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0M3 18c3-2 6 2 9 0s6 2 9 0" },
+}
+const glyph = glyphs[name] ?? { color: "#a3a3a3", d: "M6 6h12v12H6z" }
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke={glyph.color}
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"><path d={glyph.d}></path></svg
+>
