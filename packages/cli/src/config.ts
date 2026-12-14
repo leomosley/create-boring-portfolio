@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 
 // A URL written without its protocol, e.g. github.com/leomosley
-const Url = Schema.String.pipe(Schema.check(Schema.isPattern(/^(?!https?:\/\/)[^\s/]+\.[^\s]+$/u)))
+export const Url = Schema.String.pipe(Schema.check(Schema.isPattern(/^(?!https?:\/\/)[^\s/]+\.[^\s]+$/u)))
 
 const Core = {
   domain: Url,
