@@ -4,6 +4,7 @@ import "@fontsource-variable/azeret-mono"
 import config from "../../../boring-portfolio.config.json"
 
 const url = (u: string) => `https://${u}`
+const label = (u: string) => u.split("/")[0]!.split(".").slice(-2)[0]
 const title = `by ${config.name}`
 ---
 
@@ -22,7 +23,7 @@ const title = `by ${config.name}`
         {(config.by ?? []).map((site) => <li><a href={url(site)}>{site}</a></li>)}
       </ul>
       <footer>
-        {config.links.map((link) => <a href={url(link)}>{link.split("/")[0]}</a>)}
+        {config.links.map((link) => <a href={url(link)}>{label(link)}</a>)}
       </footer>
     </main>
   </body>
