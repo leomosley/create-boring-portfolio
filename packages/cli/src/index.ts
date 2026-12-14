@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 import { NodeRuntime, NodeServices } from "@effect/platform-node"
-import { Console, Effect } from "effect"
-import { Argument, Command } from "effect/cli"
+import { Effect } from "effect"
+import { run } from "./cli.ts"
+import { layer } from "./services.ts"
 
-const create = Command.make(
-  "create-boring-portfolio",
-  { dir: Argument.String("dir").pipe(Argument.withDefault("portfolio")) },
-  ({ dir }) => Console.log(`Creating portfolio in ${dir}`),
-)
-
-Command.run(create, { version: "2.0.0" }).pipe(Effect.provide(NodeServices.layer), NodeRuntime.runMain)
+run(process.argv.slice(2)).pipe(Effect.provide(layer), Effect.provide(NodeServices.layer), NodeRuntime.runMain)

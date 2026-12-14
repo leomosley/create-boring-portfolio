@@ -1,0 +1,53 @@
+import { Console, Effect, FileSystem, Path, Schema } from "effect"
+import { Prompt } from "effect/cli"
+import { Config } from "./config.ts"
+import * as Registry from "./registry.ts"
+import { Sh } from "./services.ts"
+
+export const configFile = "boring-portfolio.config.json"
+const schemaUrl = "https://unpkg.com/create-boring-portfolio/dist/schema.json"
+
+const RegistryFiles = Schema.Struct({ files: Schema.Array(Schema.Struct({ target: Schema.String, content: Schema.String })) })
+
+// Writes a Template's files into a folder; shadcn cannot create a Site in an empty folder
+export const writeTemplate = (template: Registry.Template, dir: string) =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem
+    const path = yield* Path.Path
+    const { files } = Schema.decodeUnknownSync(RegistryFiles)(JSON.parse(yield* fs.readFileString(Registry.path(template))))
+    for (const file of files) {
+      const to = path.join(dir, file.target.replace(/^~\//, ""))
+      yield* fs.makeDirectory(path.dirname(to), { recursive: true })
+      yield* fs.writeFileString(to, file.content)
+    }
+  })
+
+export const writeConfig = (dir: string, config: Config) =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem
+    const valid = Schema.decodeUnknownSync(Config)(config, { onExcessProperty: "error" })
+    yield* fs.writeFileString(`${dir}/${configFile}`, `${JSON.stringify({ $schema: schemaUrl, ...valid }, null, 2)}\n`)
+  })
+
+const packageManager = () => (process.env.npm_config_user_agent || "npm").split("/")[0]!
+
+export const install = (dir: string) =>
+  Effect.gen(function* () {
+    yield* Console.log("Installing dependencies…")
+    yield* (yield* Sh)(packageManager(), ["install"], dir)
+  })
+
+export const ask = (yes: boolean, message: string, initial: string) =>
+  yes ? Effect.succeed(initial) : Prompt.run(Prompt.String({ message, default: initial }))
+
+export const create = (dir: string, yes: boolean) =>
+  Effect.gen(function* () {
+    const path = yield* Path.Path
+    const name = yield* ask(yes, "Name?", path.basename(path.resolve(dir)))
+    const domain = yield* ask(yes, "Domain?", "example.com")
+    const bio = yield* ask(yes, "Bio?", "I build things.")
+    yield* writeTemplate("portfolio", dir)
+    yield* writeConfig(dir, { domain, name, bio, links: [] })
+    yield* install(dir)
+    yield* Console.log(`\nDone. Next:\n  cd ${dir}\n  ${packageManager()} run dev\n\nEdit ${configFile} to change your Portfolio.`)
+  })

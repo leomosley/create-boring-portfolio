@@ -1,0 +1,9 @@
+{
+  "$schema": "../packages/cli/dist/schema.json",
+  "domain": "example.dev",
+  "name": "Ada",
+  "bio": "Software engineer @ [Example](example.com). I enjoy **building things** and **CLI tools**.",
+  "links": ["github.com/ada", "x.com/ada", "linkedin.com/in/ada"],
+  "by": ["one.example.dev", "two.example.dev"],
+  "space": { "domain": "ada.nekoweb.org" }
+}
