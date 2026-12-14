@@ -1,1 +1,238 @@
-<h1>Boring Portfolio</h1>
+---
+import "@fontsource-variable/manrope"
+import "@fontsource-variable/azeret-mono"
+import Copy from "../components/Copy.astro"
+import { command, configKey, items } from "../lib/registry"
+
+const description = "A boring portfolio in one command: a fast, minimal personal site you grow by adding Items."
+const sites = [
+  {
+    name: "Portfolio",
+    text: "Your professional site: who you are, what you have built and how to reach you. Dark, one column, Astro.",
+  },
+  {
+    name: "By page",
+    text: "A plain white page on by.your-domain listing everything you have made. On by default.",
+  },
+  {
+    name: "Space",
+    text: "An optional fun corner of the web on Nekoweb, sharing your Portfolio's Config. Offered once you have a Portfolio.",
+  },
+]
+const groups = ["portfolio", "space"].map((template) => ({ template, items: items.filter((i) => i.template === template) }))
+const transcript = `◆ Name?        Ada Lovelace
+◆ Domain?      ada.dev
+◆ Bio?         Engineer @ [Example](example.com)
+◆ Add a By page at by.ada.dev?  Yes
+◆ What should it have?
+  ◼ blog  ◼ projects  ◻ work  ◼ github
+◆ Customise extras?  No
+Adding blog, github, projects, rss, sitemap…
+Done.`
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>create-boring-portfolio</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content="create-boring-portfolio" />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>boring portfolio</span>
+        <nav>
+          <a href="/agents.md">agents.md</a>
+          <a href="https://github.com/leomosley/create-boring-portfolio">github</a>
+        </nav>
+      </header>
+
+      <section>
+        <h1>A boring portfolio in one command.</h1>
+        <p class="muted">
+          It reads your GitHub profile, asks four questions and builds a fast, minimal Astro site. Grow it later by adding
+          Items: a blog, projects from GitHub, RSS, analytics.
+        </p>
+        <Copy text="npm create boring-portfolio@latest" />
+      </section>
+
+      <pre class="terminal">{transcript}</pre>
+
+      <section>
+        <h2>What you get</h2>
+        <dl>
+          {
+            sites.map((site) => (
+              <>
+                <dt>{site.name}</dt>
+                <dd class="muted">{site.text}</dd>
+              </>
+            ))
+          }
+        </dl>
+        <p class="muted">
+          Everything about you lives in one <code>boring-portfolio.config.json</code>, checked by a schema as you type.
+        </p>
+      </section>
+
+      <section>
+        <h2>Items</h2>
+        <p class="muted">Pick them when you create your Portfolio, or run the command again inside it to add more.</p>
+        {
+          groups.map(({ template, items }) => (
+            <table>
+              <caption>{template === "portfolio" ? "Portfolio" : "Space"}</caption>
+              <tbody>
+                {items.map((item) => (
+                  <tr>
+                    <td>
+                      <code>{item.name}</code>
+                    </td>
+                    <td class="muted">{item.kind}</td>
+                    <td>{item.description}</td>
+                    <td class="muted">{configKey(item) === "none" ? "" : <code>{configKey(item)}</code>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Using a coding agent?</h2>
+        <p class="muted">
+          Every prompt has a flag, and <a href="/agents.md">agents.md</a> walks an agent through the whole setup. Paste this
+          to yours:
+        </p>
+        <Copy text="Set up my portfolio by following https://create.boring-portfolio.dev/agents.md" />
+        <p class="muted">Or run it yourself without prompts:</p>
+        <pre class="terminal">{`${command} portfolio \\\n  --name "Ada" --domain ada.dev \\\n  --bio "Engineer" \\\n  --items blog,projects,github`}</pre>
+      </section>
+
+      <footer class="muted">MIT · <a href="https://mosly.dev">leo</a></footer>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #111;
+    --fg: #e5e5e5;
+    --muted: #a3a3a3;
+    --line: #262626;
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 "Manrope Variable", sans-serif;
+  }
+  main {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+  header,
+  nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  header span {
+    font-weight: 700;
+  }
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-top: 2rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  section > * {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--muted);
+  }
+  .muted {
+    color: var(--muted);
+  }
+  code,
+  pre,
+  caption {
+    font-family: "Azeret Mono Variable", monospace;
+    font-size: 0.85em;
+  }
+  .terminal {
+    margin: 0;
+    padding: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 1rem;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+  caption {
+    text-align: left;
+    color: var(--muted);
+    padding-bottom: 0.5rem;
+  }
+  td:first-child {
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+  }
+  footer {
+    font-size: 0.85rem;
+  }
+  @media (max-width: 40rem) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+    td:nth-child(2),
+    td:nth-child(4) {
+      display: none;
+    }
+  }
+</style>

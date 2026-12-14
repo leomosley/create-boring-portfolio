@@ -1,0 +1,42 @@
+---
+const { text } = Astro.props as { text: string }
+---
+
+<button class="copy" data-copy={text} type="button">
+  <code>{text}</code>
+  <span class="muted">copy</span>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.copy!)
+      const label = button.querySelector("span")!
+      label.textContent = "copied"
+      setTimeout(() => (label.textContent = "copy"), 1500)
+    })
+</script>
+
+<style>
+  .copy {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    color: var(--fg);
+    cursor: pointer;
+    text-align: left;
+  }
+  .copy:hover {
+    border-color: var(--muted);
+  }
+  code {
+    color: var(--fg);
+    font-size: 0.9rem;
+  }
+</style>
