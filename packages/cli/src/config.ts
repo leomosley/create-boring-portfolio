@@ -32,7 +32,6 @@ const SpaceItems = {
   "music-player": Schema.Array(
     Schema.Struct({ name: Schema.String, artist: Schema.String, src: Schema.String, art: Schema.optionalKey(Schema.String) }),
   ),
-  r6: Schema.NonEmptyString,
 }
 
 export const Config = Schema.Struct({

@@ -19,7 +19,7 @@ It reads your GitHub profile, asks for your name, domain and bio, and builds an 
 Pick Items when you create your Portfolio, or run the command again inside it to add more. The full list is on [create.boring-portfolio.dev](https://create.boring-portfolio.dev).
 
 - **Portfolio**: `blog`, `projects`, `work`, `github` (fills Projects from repos with a topic), `rss`, `sitemap`, `vercel`, `vercel-analytics`.
-- **Space**: `friends`, `music-player`, `r6`, `wordmark`, `background`.
+- **Space**: `friends`, `music-player`, `wordmark`, `background`.
 
 ## Without prompts
 

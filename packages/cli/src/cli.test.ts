@@ -192,9 +192,8 @@ test("--space adds a Space without asking", async () => {
 })
 
 test("--items naming Space Items adds them to the Space", async () => {
-  const r = await cli(["--items", "r6"], { files: portfolio({ space: { domain: "ada.nekoweb.org" } }) })
-  expect(r.calls.find((c) => c.includes("shadcn"))).toContain("space-r6.json")
-  expect(root(r).space).toMatchObject({ r6: "username" })
+  const r = await cli(["--items", "wordmark"], { files: portfolio({ space: { domain: "ada.nekoweb.org" } }) })
+  expect(r.calls.find((c) => c.includes("shadcn"))).toContain("space-wordmark.json")
 })
 
 test("refuses to create a Portfolio in a folder that is not empty", async () => {
