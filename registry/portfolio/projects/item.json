@@ -1,0 +1,7 @@
+{
+  "kind": "Section",
+  "description": "Things you have built",
+  "weight": 3,
+  "default": true,
+  "config": [{ "name": "example", "url": "github.com/example/example", "description": "What it does" }]
+}

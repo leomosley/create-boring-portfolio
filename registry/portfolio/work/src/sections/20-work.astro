@@ -1,0 +1,17 @@
+---
+import { config, url } from "../lib/site"
+---
+
+<section>
+  <h2>Work</h2>
+  {
+    config.work.map((job) => (
+      <p>
+        <a href={url(job.url)}>{job.name}</a> · {job.role}{" "}
+        <time>
+          {job.from} – {"to" in job ? job.to : "now"}
+        </time>
+      </p>
+    ))
+  }
+</section>
