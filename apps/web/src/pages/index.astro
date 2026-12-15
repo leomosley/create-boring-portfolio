@@ -1,15 +1,19 @@
 ---
 import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"
+import { Image } from "astro:assets"
+import portfolio from "../assets/renders/portfolio.jpg"
+import by from "../assets/renders/by.jpg"
+import space from "../assets/renders/space.jpg"
 
 const description = "a boring portfolio in one command."
 const repo = "https://github.com/leomosley/create-boring-portfolio"
 const command = "npm create boring-portfolio@latest"
 const prompt = "set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
 const sites = [
-  { name: "portfolio", src: "/renders/portfolio.jpg", width: 2560, height: 1600, alt: "A dark Portfolio with a bio, work, projects and blog posts" },
-  { name: "by page", src: "/renders/by.jpg", width: 780, height: 1520, alt: "A white By page on a phone, listing sites", phone: true },
-  { name: "space", src: "/renders/space.jpg", width: 2560, height: 1600, alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
+  { name: "portfolio", image: portfolio, alt: "A dark Portfolio with a bio, work, projects and blog posts" },
+  { name: "by page", image: by, alt: "A white By page on a phone, listing sites", phone: true },
+  { name: "space", image: space, alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
 ]
 ---
 
@@ -48,7 +52,13 @@ const sites = [
       {
         sites.map((site, i) => (
           <figure class:list={{ phone: site.phone }} style={`--i: ${i}`}>
-            <img src={site.src} width={site.width} height={site.height} alt={site.alt} />
+            <Image
+              src={site.image}
+              alt={site.alt}
+              widths={site.phone ? [480, 920] : [960, 1440, 1920]}
+              sizes={site.phone ? "(max-width: 760px) 260px, clamp(240px, 32vw, 460px)" : "clamp(480px, 62.4vw, 896px)"}
+              loading="eager"
+            />
             <figcaption>{site.name}</figcaption>
           </figure>
         ))
@@ -146,6 +156,7 @@ const sites = [
   .intro {
     max-width: 448px;
     padding: 24px 16px 48px;
+    animation: rise 0.9s var(--land) 0.3s both;
   }
   .intro p {
     margin: 0 0 16px;
@@ -172,7 +183,6 @@ const sites = [
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
   .strip::-webkit-scrollbar {
@@ -186,7 +196,6 @@ const sites = [
   figure {
     flex: none;
     margin: 0;
-    scroll-snap-align: start;
     animation: land 1.4s var(--land) calc(0.12s + var(--i) * 90ms) both;
   }
   img {
@@ -257,6 +266,12 @@ const sites = [
     opacity: 1;
     transform: none;
   }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
   @keyframes land {
     from {
       opacity: 0;
@@ -264,6 +279,7 @@ const sites = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .intro,
     figure {
       animation: none;
     }
