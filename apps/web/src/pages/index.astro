@@ -2,14 +2,14 @@
 import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"
 
-const description = "A boring portfolio in one command."
+const description = "a boring portfolio in one command."
 const repo = "https://github.com/leomosley/create-boring-portfolio"
 const command = "npm create boring-portfolio@latest"
-const prompt = "Set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
+const prompt = "set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
 const sites = [
-  { name: "Portfolio", src: "/renders/portfolio.jpg", width: 2560, height: 1600, alt: "A dark Portfolio with a bio, work, projects and blog posts" },
-  { name: "By page", src: "/renders/by.jpg", width: 780, height: 1520, alt: "A white By page on a phone, listing sites", phone: true },
-  { name: "Space", src: "/renders/space.jpg", width: 2560, height: 1600, alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
+  { name: "portfolio", src: "/renders/portfolio.jpg", width: 2560, height: 1600, alt: "A dark Portfolio with a bio, work, projects and blog posts" },
+  { name: "by page", src: "/renders/by.jpg", width: 780, height: 1520, alt: "A white By page on a phone, listing sites", phone: true },
+  { name: "space", src: "/renders/space.jpg", width: 2560, height: 1600, alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
 ]
 ---
 
@@ -30,14 +30,14 @@ const sites = [
       <span class="ink">create-boring-portfolio</span>
       <nav>
         <a href="/agents.md">agents.md</a>
-        <a href={repo}>GitHub</a>
+        <a href={repo}>github</a>
       </nav>
     </header>
 
     <section class="intro">
-      <p class="ink">A simple portfolio, set up in one command. Nothing clever, just your work.</p>
+      <p class="ink">a simple portfolio, set up in one command. nothing clever, just your work.</p>
       <p>
-        Run <button type="button" data-copy={command}><code>{command}</code></button>, or tell your agent to <button
+        run <button type="button" data-copy={command}><code>{command}</code></button>, or tell your agent to <button
           type="button"
           data-copy={prompt}>follow agents.md</button
         >.
@@ -74,8 +74,8 @@ const sites = [
       for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
         button.addEventListener("click", () =>
           navigator.clipboard.writeText(button.dataset.copy!).then(
-            () => show("Copied to clipboard"),
-            () => show("Couldn't copy"),
+            () => show("copied to clipboard"),
+            () => show("couldn't copy"),
           ),
         )
     </script>
