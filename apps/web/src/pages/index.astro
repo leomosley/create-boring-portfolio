@@ -7,9 +7,9 @@ const repo = "https://github.com/leomosley/create-boring-portfolio"
 const command = "npm create boring-portfolio@latest"
 const prompt = "Set up my portfolio by following https://create.boring-portfolio.dev/agents.md"
 const sites = [
-  { name: "Portfolio", src: "/renders/portfolio.jpg", alt: "A dark Portfolio with a bio, work, projects and blog posts" },
-  { name: "By page", src: "/renders/by.jpg", alt: "A white By page on a phone, listing sites", phone: true },
-  { name: "Space", src: "/renders/space.jpg", alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
+  { name: "Portfolio", src: "/renders/portfolio.jpg", width: 2560, height: 1600, alt: "A dark Portfolio with a bio, work, projects and blog posts" },
+  { name: "By page", src: "/renders/by.jpg", width: 780, height: 1520, alt: "A white By page on a phone, listing sites", phone: true },
+  { name: "Space", src: "/renders/space.jpg", width: 2560, height: 1600, alt: "A Space on Nekoweb with friends, a music player and a text-art background" },
 ]
 ---
 
@@ -22,13 +22,12 @@ const sites = [
     <meta property="og:title" content="create-boring-portfolio" />
     <meta property="og:description" content={description} />
     <link rel="canonical" href={Astro.site} />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
   </head>
   <body>
     <header>
-      <div>
-        <span class="ink">create-boring-portfolio</span>
-        <span>A boring portfolio in one command</span>
-      </div>
+      <span class="ink">create-boring-portfolio</span>
       <nav>
         <a href="/agents.md">agents.md</a>
         <a href={repo}>GitHub</a>
@@ -47,9 +46,9 @@ const sites = [
 
     <div class="strip" tabindex="0" aria-label="Example sites">
       {
-        sites.map((site) => (
-          <figure class:list={{ phone: site.phone }}>
-            <img src={site.src} alt={site.alt} />
+        sites.map((site, i) => (
+          <figure class:list={{ phone: site.phone }} style={`--i: ${i}`}>
+            <img src={site.src} width={site.width} height={site.height} alt={site.alt} />
             <figcaption>{site.name}</figcaption>
           </figure>
         ))
@@ -61,15 +60,24 @@ const sites = [
       <button type="button" data-step="1" aria-label="Next site">→</button>
     </div>
 
+    <p class="toast" role="status" aria-live="polite"></p>
+
     <script>
+      const toast = document.querySelector<HTMLElement>(".toast")!
+      let hide = 0
+      const show = (message: string) => {
+        toast.textContent = message
+        toast.classList.add("shown")
+        clearTimeout(hide)
+        hide = window.setTimeout(() => toast.classList.remove("shown"), 2000)
+      }
       for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))
-        button.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(button.dataset.copy!)
-          const shown = button.innerHTML
-          button.style.minWidth = `${button.offsetWidth}px`
-          button.textContent = "Copied"
-          setTimeout(() => ((button.innerHTML = shown), button.style.removeProperty("min-width")), 1500)
-        })
+        button.addEventListener("click", () =>
+          navigator.clipboard.writeText(button.dataset.copy!).then(
+            () => show("Copied to clipboard"),
+            () => show("Couldn't copy"),
+          ),
+        )
     </script>
 
     <script>
@@ -98,6 +106,7 @@ const sites = [
     --mono: "Geist Mono Variable", ui-monospace, monospace;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --land: cubic-bezier(0.16, 1, 0.3, 1);
+    --pill: 0 0 0 1px #f0f0f0, 0 8px 24px rgba(0, 0, 0, 0.06);
   }
   body {
     margin: 0;
@@ -129,10 +138,6 @@ const sites = [
     justify-content: space-between;
     gap: 16px;
     padding: 16px;
-  }
-  header div {
-    display: flex;
-    flex-direction: column;
   }
   nav {
     display: flex;
@@ -182,13 +187,7 @@ const sites = [
     flex: none;
     margin: 0;
     scroll-snap-align: start;
-    animation: land 1.4s var(--land) both;
-  }
-  figure:nth-child(2) {
-    animation-delay: 0.08s;
-  }
-  figure:nth-child(3) {
-    animation-delay: 0.16s;
+    animation: land 1.4s var(--land) calc(0.12s + var(--i) * 90ms) both;
   }
   img {
     display: block;
@@ -235,6 +234,29 @@ const sites = [
     outline: 1px solid var(--ink);
     outline-offset: 2px;
   }
+  .toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--ground);
+    box-shadow: var(--pill);
+    color: var(--ink);
+    font-size: 12px;
+    letter-spacing: 0.012em;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition:
+      opacity 0.32s var(--ease),
+      transform 0.42s var(--ease);
+  }
+  .toast.shown {
+    opacity: 1;
+    transform: none;
+  }
   @keyframes land {
     from {
       opacity: 0;
@@ -247,7 +269,8 @@ const sites = [
     }
     a,
     .intro button,
-    .pager button {
+    .pager button,
+    .toast {
       transition: none;
     }
     .strip {
