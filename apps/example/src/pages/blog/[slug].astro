@@ -16,16 +16,94 @@ const { post } = Astro.props as { post: Post }
 </Layout>
 
 <style>
+  article {
+    --surface: color-mix(in srgb, var(--line) 35%, var(--bg));
+  }
   h1 {
     font-size: 1.75rem;
+    line-height: 1.25;
     margin: 0;
   }
-  article :global(img) {
-    max-width: 100%;
+  article > time {
+    display: block;
+    margin: 0.5rem 0 2rem;
+  }
+  article :global(h2) {
+    margin: 2.5rem 0 0.75rem;
+  }
+  article :global(h3) {
+    font-size: 1rem;
+    margin: 2rem 0 0.5rem;
+  }
+  article :global(:is(ul, ol)) {
+    padding-left: 1.25rem;
+  }
+  article :global(li + li) {
+    margin-top: 0.25rem;
+  }
+  article :global(li::marker) {
+    color: var(--muted);
+  }
+  article :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+    background: var(--surface);
   }
   article :global(pre) {
-    padding: 1rem;
-    overflow-x: auto;
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
     border-radius: 0.5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    /* Shiki sets its theme background inline */
+    background-color: var(--surface) !important;
+  }
+  article :global(blockquote) {
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+  }
+  article :global(blockquote p) {
+    margin: 0.5rem 0;
+  }
+  article :global(hr) {
+    margin: 2.5rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  article :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+  article :global(table) {
+    width: 100%;
+    margin: 1.5rem 0;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  article :global(:is(th, td)) {
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  article :global(:is(th, td):last-child) {
+    padding-right: 0;
+  }
+  article :global(th) {
+    color: var(--muted);
+    font: 500 0.75rem "Azeret Mono Variable", monospace;
+  }
+  article :global(tbody tr:last-child td) {
+    border-bottom: 0;
   }
 </style>
