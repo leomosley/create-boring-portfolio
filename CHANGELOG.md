@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.4.1] - 2026-12-16
+
+### Fixes
+
+- Show an icon for LinkedIn links ([#54](https://github.com/leomosley/create-boring-portfolio/pull/54)) ([#55](https://github.com/leomosley/create-boring-portfolio/pull/55))
+
 ## [2.4.0] - 2026-12-16
 
 ### Features
