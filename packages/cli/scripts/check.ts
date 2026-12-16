@@ -31,6 +31,7 @@ await run(
     links: ["github.com/leomosley", "x.com/example"],
     icon: "/icon.png",
     ...Items.examples(of("portfolio")),
+    sections: ["projects", "work"],
     by: ["one.example.dev"],
     link: [...linkExample("example.dev"), { title: "GitHub", url: "github.com/leomosley", thumbnail: "small" }],
     space: { domain: "ada.nekoweb.org", ...Items.examples(of("space")) },
@@ -42,6 +43,9 @@ await $`bun install`.cwd(dir).quiet()
 await shadcn(dir, "portfolio")
 await $`bunx astro check`.cwd(dir)
 await $`bunx astro build`.cwd(dir).quiet()
+const html = await Bun.file(`${dir}/dist/index.html`).text()
+const at = (heading: string) => html.search(new RegExp(`<h2[^>]*>${heading}</h2>`))
+if (at("Projects") === -1 || at("Projects") > at("Work")) throw new Error("sections did not put Projects above Work")
 
 console.log("by: install and build")
 await $`bun install`.cwd(`${dir}/by`).quiet()

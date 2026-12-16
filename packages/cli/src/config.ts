@@ -68,6 +68,8 @@ export const Config = Schema.Struct({
   $schema: Schema.optionalKey(Schema.String),
   ...Core,
   ...Struct.map(Items, Schema.optionalKey),
+  // Section names, e.g. papers for 25-papers.astro; listed Sections come first, the rest follow in file name order
+  sections: Schema.optionalKey(Schema.Array(Schema.NonEmptyString)),
   // The favicon every Site shares
   icon: Schema.optionalKey(Schema.Union([Path, Url])),
   by: Schema.optionalKey(Schema.Array(Url)),

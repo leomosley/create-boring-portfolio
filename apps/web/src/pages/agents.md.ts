@@ -39,6 +39,8 @@ For a favicon, set \`icon\` to an image in \`portfolio/public/\` (e.g. \`/icon.p
 
 Papers go under \`papers\`: each \`url\` is either a PDF in \`portfolio/public/\` (e.g. \`/papers/thesis.pdf\`) or a page such as \`arxiv.org/abs/1706.03762\`.
 
+Sections appear in the order their files are numbered (\`20-work.astro\` before \`30-projects.astro\`). To change it, list Section names under \`sections\`, e.g. \`["papers", "work"]\`: listed Sections come first and the rest follow in their usual order. Never rename a Section's file to move it.
+
 Blog posts are Markdown files in \`portfolio/blog/\` with \`title\`, \`date\` and \`description\` front matter.
 
 ## 4. Check it
