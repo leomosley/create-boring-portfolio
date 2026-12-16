@@ -2,6 +2,7 @@ import { get, parsePath, type Path, set } from "../json.ts"
 import { api } from "./api.ts"
 import { placeCaret, selectAll } from "./caret.ts"
 import { chrome } from "./chrome.ts"
+import { island, remembered } from "./island.ts"
 import { takeDraft } from "./drafts.ts"
 import { type JsonSchema, schemaAt } from "./fields.ts"
 import { begin } from "./session.ts"
@@ -48,14 +49,15 @@ const resume = (state: Store, schema: JsonSchema, bars: ReturnType<typeof chrome
 }
 
 const boot = async () => {
-  const [config, schema, examples] = await Promise.all([api.config(), api.schema(), api.examples()])
+  const [config, schema, examples, sections] = await Promise.all([api.config(), api.schema(), api.examples(), api.sections()])
   mount()
-  const errors = [config, schema, examples].flatMap((reply) => (reply.ok ? [] : [reply.error]))
-  if (!config.ok || !schema.ok || !examples.ok) return toast(`The Editor could not start: ${errors.join("; ")}`)
+  const errors = [config, schema, examples, sections].flatMap((reply) => (reply.ok ? [] : [reply.error]))
+  if (!config.ok || !schema.ok || !examples.ok || !sections.ok) return toast(`The Editor could not start: ${errors.join("; ")}`)
   const state = store(config.body)
   const bars = chrome({ state, schema: schema.body, examples: examples.body }, editing)
   document.querySelectorAll<HTMLElement>("[data-bp-field]").forEach((el) => (el.dataset.bpPlaceholder = name(parsePath(el.dataset.bpField ?? ""))))
-  setEditing(true)
+  setEditing(remembered())
+  island(state, sections.body, (on) => !on && bars.hide())
   // Before the browser handles the press, so the caret lands where it was clicked
   addEventListener(
     "pointerdown",
