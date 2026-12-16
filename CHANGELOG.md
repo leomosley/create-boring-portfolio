@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.7.0] - 2026-12-16
+
+### Features
+
+- Let the Config set the order of Sections on the Portfolio ([#61](https://github.com/leomosley/create-boring-portfolio/pull/61))
+
 ## [2.6.0] - 2026-12-16
 
 ### Features
