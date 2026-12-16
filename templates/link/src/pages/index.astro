@@ -1,7 +1,7 @@
 ---
 import "@fontsource-variable/manrope"
 import Link from "../components/Link.astro"
-import { config, favicon, icon, label, links, plain, url } from "../lib/site"
+import { config, editable, favicon, icon, label, links, plain, url } from "../lib/site"
 
 const bio = plain(config.bio)
 ---
@@ -18,18 +18,18 @@ const bio = plain(config.bio)
   <body>
     <main>
       <header>
-        <h1><a href={url(config.domain)}>{config.name}</a></h1>
+        <h1><a href={url(config.domain)} {...editable({ field: "name" })}>{config.name}</a></h1>
         <p>{bio}</p>
       </header>
-      <nav>
-        {links.map((link) => <Link link={link} />)}
+      <nav {...editable({ list: "link" })}>
+        {links.map((link, index) => <Link link={link} index={index} />)}
       </nav>
-      <footer>
+      <footer {...editable({ list: "links" })}>
         {
-          config.links.map((link) => {
+          config.links.map((link, n) => {
             const i = icon(link)
             return (
-              <a href={url(link)} aria-label={label(link)}>
+              <a href={url(link)} aria-label={label(link)} {...editable({ entry: `links.${n}` })}>
                 {i ? <svg viewBox="0 0 24 24" set:html={`<path d="${i.path}"/>`} /> : label(link)}
               </a>
             )

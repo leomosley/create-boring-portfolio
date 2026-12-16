@@ -54,8 +54,10 @@ const edit = async (site: string, config: string) => {
   }
 }
 
+// Neither the Editor's routes nor the marks Sites put on what they show reach a build
 const noEditor = async (site: string) => {
-  if ((await $`grep -rl ${base} dist`.cwd(site).nothrow().quiet()).exitCode === 0) throw new Error(`${site}: the Editor reached the build`)
+  for (const trace of [base, "data-bp-"])
+    if ((await $`grep -rl ${trace} dist`.cwd(site).nothrow().quiet()).exitCode === 0) throw new Error(`${site}: ${trace} reached the build`)
 }
 
 const dir = await mkdtemp(`${tmpdir()}/boring-portfolio-check-`)

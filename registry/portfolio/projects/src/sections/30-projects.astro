@@ -1,21 +1,24 @@
 ---
-import { config, url } from "../lib/site"
+import { config, editable, url } from "../lib/site"
 
 type Project = { name: string; url: string; description: string }
 
 // Sources such as the github Item add projects from src/sources/projects/
 const sourced = Object.values(import.meta.glob<{ default: ReadonlyArray<Project> }>("../sources/projects/*.ts", { eager: true }))
 const projects: ReadonlyArray<Project> = [...config.projects, ...sourced.flatMap((source) => source.default)]
+
+// Projects a Source adds come after the Config's own and cannot be edited on the page
+const mark = (i: number, at: Parameters<typeof editable>[0]) => (i < config.projects.length ? editable(at) : {})
 ---
 
-<section>
+<section {...editable({ section: "projects" })}>
   <h2>Projects</h2>
-  <div class="projects">
+  <div class="projects" {...editable({ list: "projects" })}>
     {
-      projects.map((project) => (
-        <div>
-          <a href={url(project.url)}>{project.name}</a>
-          <p class="muted">{project.description}</p>
+      projects.map((project, i) => (
+        <div {...mark(i, { entry: `projects.${i}` })}>
+          <a href={url(project.url)} {...mark(i, { field: `projects.${i}.name` })}>{project.name}</a>
+          <p class="muted" {...mark(i, { field: `projects.${i}.description` })}>{project.description}</p>
         </div>
       ))
     }

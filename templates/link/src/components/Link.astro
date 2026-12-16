@@ -1,15 +1,15 @@
 ---
-import { config, preview, url, type Link } from "../lib/site"
+import { config, editable, preview, url, type Link } from "../lib/site"
 
-const { link } = Astro.props as { link: Link }
+const { link, index } = Astro.props as { link: Link; index: number }
 const image = link.thumbnail && (link.image ?? (await preview(link.url)))
 const short = link.slug ? `link.${config.domain}/${link.slug}` : link.url
 ---
 
-<a href={url(link.url)} class:list={["link", image && link.thumbnail]}>
+<a href={url(link.url)} class:list={["link", image && link.thumbnail]} {...editable({ entry: `link.${index}` })}>
   {image && <img src={image} alt="" loading="lazy" />}
   <span>
-    <b>{link.title} ↗</b>
+    <b><span {...editable({ field: `link.${index}.title` })}>{link.title}</span> ↗</b>
     <span class="short">{short}</span>
   </span>
 </a>
