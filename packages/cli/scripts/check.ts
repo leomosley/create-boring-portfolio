@@ -7,7 +7,7 @@ import { Effect } from "effect"
 import { linkExample, writeConfig, writeTemplate } from "../src/create.ts"
 import * as Items from "../src/items.ts"
 import * as Registry from "../src/registry.ts"
-import { route } from "../src/astro.ts"
+import { base } from "../src/route.ts"
 import { layer } from "../src/services.ts"
 
 const run = <A, E>(effect: Effect.Effect<A, E, any>) =>
@@ -24,12 +24,19 @@ const install = async (site: string) => {
   await symlink(new URL("..", import.meta.url).pathname, `${site}/node_modules/create-boring-portfolio`, "dir")
 }
 
-// Edits the Config through a Site's dev server and checks it lands in the file and nowhere in the build
+const freePort = () => {
+  const server = Bun.serve({ port: 0, fetch: () => new Response() })
+  const { port } = server
+  server.stop(true)
+  return port
+}
+
+// Edits the Config through a Site's dev server and checks it lands in the file
 const edit = async (site: string, config: string) => {
-  const port = 4399
+  const port = freePort()
   const server = Bun.spawn(["bunx", "astro", "dev", "--port", `${port}`], { cwd: site, stdout: "ignore", stderr: "ignore" })
   try {
-    const url = `http://localhost:${port}${route}`
+    const url = `http://localhost:${port}${base}/config`
     const ready = async (tries: number): Promise<void> => {
       if (tries === 0) throw new Error(`${site}: the dev server never answered`)
       if (!(await fetch(url).then((r) => r.ok).catch(() => false))) return Bun.sleep(500).then(() => ready(tries - 1))
@@ -48,7 +55,7 @@ const edit = async (site: string, config: string) => {
 }
 
 const noEditor = async (site: string) => {
-  if ((await $`grep -rl ${route} dist`.cwd(site).nothrow().quiet()).exitCode === 0) throw new Error(`${site}: the Editor reached the build`)
+  if ((await $`grep -rl ${base} dist`.cwd(site).nothrow().quiet()).exitCode === 0) throw new Error(`${site}: the Editor reached the build`)
 }
 
 const dir = await mkdtemp(`${tmpdir()}/boring-portfolio-check-`)
