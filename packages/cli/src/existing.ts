@@ -16,7 +16,7 @@ export const readConfig = Effect.gen(function* () {
 })
 
 // Splits a Template's Items into those already in the Site (their first file exists) and those offered
-const missing = (template: Registry.Template, dir: string) =>
+export const missing = (template: Registry.Template, dir: string) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
     const all = yield* Registry.items
