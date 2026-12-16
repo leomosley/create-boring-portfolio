@@ -26,6 +26,16 @@ const Items = {
       description: Schema.optionalKey(Schema.String),
     }),
   ),
+  papers: Schema.Array(
+    Schema.Struct({
+      title: Schema.NonEmptyString,
+      // A PDF in the Portfolio's public/ folder or a page such as arXiv
+      url: Schema.Union([Path, Url]),
+      date: Schema.String,
+      venue: Schema.optionalKey(Schema.String),
+      description: Schema.optionalKey(Schema.String),
+    }),
+  ),
   projects: Schema.Array(Schema.Struct({ name: Schema.NonEmptyString, url: Url, description: Schema.String })),
   // The topic that marks a repo as a project
   github: Schema.NonEmptyString,

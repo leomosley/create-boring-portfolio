@@ -37,6 +37,8 @@ Link page links go under \`link\`: each has a \`title\` and \`url\`, an optional
 
 For a favicon, set \`icon\` to an image in \`portfolio/public/\` (e.g. \`/icon.png\`) or a URL. The By and Link pages load the same file from the Portfolio's domain.
 
+Papers go under \`papers\`: each \`url\` is either a PDF in \`portfolio/public/\` (e.g. \`/papers/thesis.pdf\`) or a page such as \`arxiv.org/abs/1706.03762\`.
+
 Blog posts are Markdown files in \`portfolio/blog/\` with \`title\`, \`date\` and \`description\` front matter.
 
 ## 4. Check it
