@@ -1,6 +1,8 @@
 {
   "kind": "Artefact",
-  "description": "OpenGraph tags so links to your Portfolio preview nicely",
+  "description": "Link previews with a generated image for every page and blog post",
   "weight": 1,
-  "default": true
+  "default": true,
+  "dependencies": ["satori@^0.64.3", "@resvg/resvg-js@^2.6.2", "@fontsource/manrope@^5.3.2", "@fontsource/azeret-mono@^5.3.1"],
+  "devDependencies": ["@types/node@^24.19.5"]
 }
