@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import type { IncomingMessage, ServerResponse } from "node:http"
-import { dirname, join } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import { text } from "node:stream/consumers"
 import type { AstroIntegration } from "astro"
 import { NodeServices } from "@effect/platform-node"
@@ -167,7 +167,8 @@ export default (): AstroIntegration => ({
       updateConfig({ vite: { optimizeDeps: { exclude: ["create-boring-portfolio"] } } })
     },
     "astro:server:setup": ({ server }) => {
-      const root = server.config.root.replace(/\/$/, "")
+      // Vite's root uses forward slashes even on Windows, where the Config's path would not match it
+      const root = resolve(server.config.root)
       server.middlewares.use(base, handle(find(root), root, quietly(server.environments.client.hot as unknown as Hot)))
     },
   },
