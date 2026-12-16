@@ -116,6 +116,11 @@ const head = Object.values(import.meta.glob<{ default: any }>("../head/*.astro",
     font-family: inherit;
     font-size: 0.95rem;
   }
+  .intro,
+  .rows > li > p {
+    text-align: justify;
+    hyphens: auto;
+  }
   .muted,
   time,
   code {
