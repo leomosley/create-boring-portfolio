@@ -18,6 +18,7 @@ Find what you can yourself and ask the user only for the rest:
 - **Domain**: where the Portfolio will live, written without \`https://\`, e.g. \`ada.dev\`.
 - **Bio**: one or two sentences. Only Markdown bold (\`**text**\`) and links (\`[text](example.com)\`) are supported.
 - **By page**: a second, plain page on \`by.<domain>\` listing everything they have made. Recommended; on by default.
+- **Link page**: an optional page on \`link.<domain>\` for any links they want to share, each with an optional short link and thumbnail. Off by default; add it with \`--link\`.
 - **Items**: which parts to include, from the table below. If unsure, use \`blog,projects,github,rss,sitemap,opengraph\`.
 
 ## 2. Create the Portfolio
@@ -26,11 +27,13 @@ Find what you can yourself and ask the user only for the rest:
 ${command} portfolio --github <username> --name "<name>" --domain <domain> --bio "<bio>" --items <items>
 \`\`\`
 
-Add \`--no-by\` to skip the By page. Items that other Items need are added automatically.
+Add \`--no-by\` to skip the By page and \`--link\` to add a Link page. Items that other Items need are added automatically.
 
 ## 3. Fill in the Config
 
 Everything about the user lives in \`portfolio/boring-portfolio.config.json\`. Items that need data were given an example entry: replace each example with the user's real content. Write every URL without \`https://\`. The file has a JSON Schema, so your editor and the CLI will flag mistakes.
+
+Link page links go under \`link\`: each has a \`title\` and \`url\`, an optional \`slug\` that makes \`link.<domain>/<slug>\` redirect to it, and an optional \`thumbnail\` of \`small\` or \`large\` that shows the link's preview image (or \`image\`, a URL or a file in \`link/public/\`, to choose another).
 
 Blog posts are Markdown files in \`portfolio/blog/\` with \`title\`, \`date\` and \`description\` front matter.
 
@@ -45,13 +48,14 @@ Then \`npm run dev\` to preview it. The By page is a separate site in \`portfoli
 ## 5. Deploy it
 
 The Portfolio is a static Astro site: deploy the folder to any static host. On Vercel, add the \`vercel\` Item and import the repo.
-The By page is a second site: deploy it from the \`by/\` folder (on Vercel, a second project with \`by\` as its root directory) and point \`by.<domain>\` at it.
+The By page is a second site: deploy it from the \`by/\` folder (on Vercel, a second project with \`by\` as its root directory) and point \`by.<domain>\` at it. A Link page deploys the same way from \`link/\` on \`link.<domain>\`.
 
 ## Adding to it later
 
 Run the CLI inside the Portfolio folder:
 
 - More Items: \`${command} --items rss,sitemap\`
+- A Link page: \`${command} --link\`
 - A Space, a fun personal site on Nekoweb that shares the Portfolio's Config: \`${command} --space <name>.nekoweb.org --items friends,wordmark,background\`. Then tell the user to add a \`NEKOWEB_API_KEY\` secret to their GitHub repo so pushes deploy it.
 - Items for an existing Space: \`${command} --items music-player\`
 

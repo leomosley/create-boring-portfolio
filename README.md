@@ -12,6 +12,7 @@ It reads your GitHub profile, asks for your name, domain and bio, and builds an 
 
 - **Portfolio**: your professional site. Dark, one column, Astro.
 - **By page**: a plain white page on `by.<your-domain>` listing everything you have made. On by default.
+- **Link page**: an optional page on `link.<your-domain>` for the links you want to share, with thumbnails and short links like `link.<your-domain>/cv`.
 - **Space**: an optional fun corner of the web on [Nekoweb](https://nekoweb.org), sharing your Portfolio's Config. Offered once you have a Portfolio.
 
 ## Items
@@ -36,6 +37,7 @@ npx create-boring-portfolio@latest portfolio \
 | `--yes` | Accept every default |
 | `--github`, `--name`, `--domain`, `--bio` | Answer those prompts |
 | `--no-by` | Skip the By page |
+| `--link` | Add a Link page, at creation or inside a Portfolio |
 | `--items` | Comma-separated Items, instead of the checklists |
 | `--space <domain>` | Inside a Portfolio: add a Space |
 
@@ -46,7 +48,7 @@ Using a coding agent? Give it [agents.md](https://create.boring-portfolio.dev/ag
 A bun and Turborepo monorepo:
 
 - `packages/cli`: the CLI, built with [Effect](https://effect.website)
-- `templates/`: the `portfolio`, `by` and `space` Templates
+- `templates/`: the `portfolio`, `by`, `link` and `space` Templates
 - `registry/`: every Item, built into shadcn registry items that ship inside the CLI
 - `apps/web`: create.boring-portfolio.dev (boring-portfolio.dev redirects here)
 - `apps/example`: example.boring-portfolio.dev, a Portfolio made by the CLI with every Item

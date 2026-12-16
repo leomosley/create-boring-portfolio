@@ -5,5 +5,10 @@
   "bio": "Software engineer @ [Example](example.com). I enjoy **building things** and **CLI tools**.",
   "links": ["github.com/ada", "x.com/ada", "linkedin.com/in/ada"],
   "by": ["one.example.dev", "two.example.dev"],
+  "link": [
+    { "title": "Portfolio", "url": "example.boring-portfolio.dev", "thumbnail": "large" },
+    { "title": "create-boring-portfolio", "url": "github.com/leomosley/create-boring-portfolio", "slug": "cbp", "thumbnail": "small" },
+    { "title": "Pigeon", "url": "github.com/leomosley/pigeon", "slug": "pigeon" }
+  ],
   "space": { "domain": "ada.nekoweb.org" }
 }

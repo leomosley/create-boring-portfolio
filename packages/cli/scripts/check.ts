@@ -4,7 +4,7 @@ import { mkdtemp } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { NodeServices } from "@effect/platform-node"
 import { Effect } from "effect"
-import { writeConfig, writeTemplate } from "../src/create.ts"
+import { linkExample, writeConfig, writeTemplate } from "../src/create.ts"
 import * as Items from "../src/items.ts"
 import * as Registry from "../src/registry.ts"
 import { layer } from "../src/services.ts"
@@ -21,6 +21,7 @@ console.log(`Checking Templates in ${dir}`)
 
 await run(writeTemplate("portfolio", dir))
 await run(writeTemplate("by", `${dir}/by`))
+await run(writeTemplate("link", `${dir}/link`))
 await run(writeTemplate("space", dir))
 await run(
   writeConfig(dir, {
@@ -30,6 +31,7 @@ await run(
     links: ["github.com/leomosley", "x.com/example"],
     ...Items.examples(of("portfolio")),
     by: ["one.example.dev"],
+    link: [...linkExample("example.dev"), { title: "GitHub", url: "github.com/leomosley", thumbnail: "small" }],
     space: { domain: "ada.nekoweb.org", ...Items.examples(of("space")) },
   }),
 )
@@ -43,6 +45,11 @@ await $`bunx astro build`.cwd(dir).quiet()
 console.log("by: install and build")
 await $`bun install`.cwd(`${dir}/by`).quiet()
 await $`bunx astro build`.cwd(`${dir}/by`).quiet()
+
+console.log("link: install, check and build")
+await $`bun install`.cwd(`${dir}/link`).quiet()
+await $`bunx astro check`.cwd(`${dir}/link`)
+await $`bunx astro build`.cwd(`${dir}/link`).quiet()
 
 console.log("space: add every Item, build and check every script parses")
 await shadcn(`${dir}/space`, "space")

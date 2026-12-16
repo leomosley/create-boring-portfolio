@@ -2,7 +2,7 @@ import { Console, Effect, FileSystem, Schema } from "effect"
 import { Prompt } from "effect/cli"
 import { type Flags, InvalidInput, text } from "./answers.ts"
 import { Config } from "./config.ts"
-import { configFile, install, validUrl, writeConfig, writeTemplate } from "./create.ts"
+import { addSite, configFile, install, linkExample, validUrl, writeConfig, writeTemplate } from "./create.ts"
 import * as Items from "./items.ts"
 import * as Registry from "./registry.ts"
 
@@ -61,8 +61,16 @@ const addSpace = (config: Config, flags: Flags) =>
     )
   })
 
-// With flags the action is implied: --space adds a Space, --items naming Space Items adds to the Space
+const addLink = (config: Config) =>
+  Effect.gen(function* () {
+    yield* writeConfig(".", { ...config, link: linkExample(config.domain) })
+    yield* addSite("link", "link")
+    yield* Console.log(`\nYour link page is in link/. Deploy that folder as its own site on link.${config.domain}.`)
+  })
+
+// With flags the action is implied: --link adds a link page, --space adds a Space, --items naming Space Items adds to the Space
 const implied = (config: Config, flags: Flags, all: ReadonlyArray<Registry.Item>) => {
+  if (flags.link) return () => addLink(config)
   if (flags.space !== undefined) return () => addSpace(config, flags)
   const space = flags.items?.every((name) => all.some((i) => i.template === "space" && i.name === name))
   if (config.space && flags.items?.length && space) return () => addItems(config, "space", flags)
@@ -75,7 +83,8 @@ export const existing = (flags: Flags) =>
   Effect.gen(function* () {
     const config = yield* readConfig
     if (flags.space !== undefined && config.space) return yield* new InvalidInput({ message: "--space: this Portfolio already has a Space" })
-    const choices = config.space
+    if (flags.link && config.link) return yield* new InvalidInput({ message: "--link: this Portfolio already has a link page" })
+    const space = config.space
       ? [
           { title: "Add Items to the Portfolio", value: () => addItems(config, "portfolio", flags) },
           { title: "Add Items to the Space", value: () => addItems(config, "space", flags) },
@@ -84,6 +93,7 @@ export const existing = (flags: Flags) =>
           { title: "Add Items", value: () => addItems(config, "portfolio", flags) },
           { title: "Add a Space", value: () => addSpace(config, flags) },
         ]
+    const choices = config.link ? space : [...space, { title: "Add a link page", value: () => addLink(config) }]
     const action =
       implied(config, flags, yield* Registry.items) ?? (yield* Prompt.run(Prompt.Select({ message: "What next?", choices })))
     yield* action()
