@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.5.0] - 2026-12-16
+
+### Features
+
+- Add an icon key for a favicon shared by every Site ([#56](https://github.com/leomosley/create-boring-portfolio/pull/56)) ([#57](https://github.com/leomosley/create-boring-portfolio/pull/57))
+
 ## [2.4.1] - 2026-12-16
 
 ### Fixes
