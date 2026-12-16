@@ -1,0 +1,6 @@
+{
+  "kind": "Artefact",
+  "description": "OpenGraph tags so links to your Portfolio preview nicely",
+  "weight": 1,
+  "default": true
+}

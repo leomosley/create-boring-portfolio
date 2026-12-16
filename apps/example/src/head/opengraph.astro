@@ -1,0 +1,9 @@
+---
+import { config, plain, url } from "../lib/site"
+
+const { title = config.domain } = Astro.props
+---
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={plain(config.bio)} />
+<meta property="og:url" content={url(config.domain)} />

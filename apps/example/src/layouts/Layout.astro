@@ -15,10 +15,7 @@ const head = Object.values(import.meta.glob<{ default: any }>("../head/*.astro",
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={url(config.domain)} />
-    {head.map(({ default: Head }) => <Head />)}
+    {head.map(({ default: Head }) => <Head title={title} />)}
   </head>
   <body>
     <main>
