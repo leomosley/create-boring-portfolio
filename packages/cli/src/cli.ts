@@ -2,6 +2,7 @@ import { Effect, FileSystem, Option } from "effect"
 import { Argument, Command, Flag } from "effect/cli"
 import { agents, configFile, create } from "./create.ts"
 import { existing } from "./existing.ts"
+import pkg from "../package.json" with { type: "json" }
 
 const text = (name: string, description: string) =>
   Flag.String(name).pipe(Flag.withDescription(description), Flag.optional, Flag.map(Option.getOrUndefined))
@@ -34,5 +35,5 @@ export const run = Command.runWith(
   command.pipe(
     Command.withDescription(`Create a Portfolio, or run inside one to add Items, a link page or a Space. Every prompt has a flag. ${agents}`),
   ),
-  { version: "2.0.0" },
+  { version: pkg.version },
 )
