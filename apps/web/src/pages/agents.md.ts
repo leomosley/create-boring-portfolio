@@ -35,6 +35,8 @@ Everything about the user lives in \`portfolio/boring-portfolio.config.json\`. I
 
 Link page links go under \`link\`: each has a \`title\` and \`url\`, an optional \`slug\` that makes \`link.<domain>/<slug>\` redirect to it, and an optional \`thumbnail\` of \`small\` or \`large\` that shows the link's preview image (or \`image\`, a URL or a file in \`link/public/\`, to choose another).
 
+For a favicon, set \`icon\` to an image in \`portfolio/public/\` (e.g. \`/icon.png\`) or a URL. The By and Link pages load the same file from the Portfolio's domain.
+
 Blog posts are Markdown files in \`portfolio/blog/\` with \`title\`, \`date\` and \`description\` front matter.
 
 ## 4. Check it

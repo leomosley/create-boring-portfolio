@@ -29,6 +29,10 @@ export const preview = (page: string): Promise<string | undefined> =>
     .then((image) => (image ? new URL(image, url(page)).href : undefined))
     .catch(() => undefined)
 
+// A path names a file in the Portfolio's public/, served from its domain
+const iconPath = (config as { icon?: string }).icon
+export const favicon = iconPath && url(iconPath.startsWith("/") ? `${config.domain}${iconPath}` : iconPath)
+
 export const plain = (s: string) => s.replace(/\*\*|\[|\]\(.+?\)/g, "")
 
 // The Config's schema checks these; thumbnail is "small" or "large"

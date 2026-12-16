@@ -3,6 +3,9 @@ import { Schema, Struct } from "effect"
 // A URL written without its protocol, e.g. github.com/leomosley
 export const Url = Schema.String.pipe(Schema.check(Schema.isPattern(/^(?!https?:\/\/)[^\s/]+\.[^\s]+$/u)))
 
+// A file in the Portfolio's public/ folder, e.g. /icon.png
+const Path = Schema.String.pipe(Schema.check(Schema.isPattern(/^\/\S+$/u)))
+
 const Core = {
   domain: Url,
   name: Schema.NonEmptyString,
@@ -55,6 +58,8 @@ export const Config = Schema.Struct({
   $schema: Schema.optionalKey(Schema.String),
   ...Core,
   ...Struct.map(Items, Schema.optionalKey),
+  // The favicon every Site shares
+  icon: Schema.optionalKey(Schema.Union([Path, Url])),
   by: Schema.optionalKey(Schema.Array(Url)),
   link: Schema.optionalKey(Schema.Array(Link).pipe(Schema.check(Schema.makeFilter(uniqueSlugs)))),
   space: Schema.optionalKey(

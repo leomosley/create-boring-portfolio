@@ -29,4 +29,8 @@ const fallback: Record<string, { path: string }> = {
 export const icon = (u: string): { path: string } | undefined =>
   Object.values(icons).find((i) => i.slug === label(u)) ?? fallback[label(u)]
 
+// A path names a file in public/
+const iconPath = (config as { icon?: string }).icon
+export const favicon = iconPath && (iconPath.startsWith("/") ? iconPath : url(iconPath))
+
 export const handle = config.links.find((l) => host(l) === "github.com")?.split("/")[1] ?? config.name

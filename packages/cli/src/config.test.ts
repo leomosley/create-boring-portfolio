@@ -31,3 +31,9 @@ test("rejects two links with the same slug", () => {
   expect(decode({ ...config, link: [link] })._tag).toBe("Success")
   expect(decode({ ...config, link: [link, { ...link, url: "mosly.dev/resume" }] })._tag).toBe("Failure")
 })
+
+test("accepts an icon as a public/ path or a URL, but not a relative path", () => {
+  expect(decode({ ...config, icon: "/icon.png" })._tag).toBe("Success")
+  expect(decode({ ...config, icon: "cdn.example.com/icon.png" })._tag).toBe("Success")
+  expect(decode({ ...config, icon: "img/icon.png" })._tag).toBe("Failure")
+})
