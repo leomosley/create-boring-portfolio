@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.0] - 2026-12-16
+
+### Features
+
+- Describe each work role and right align dates on the home page ([#51](https://github.com/leomosley/create-boring-portfolio/pull/51))
+
 ## [2.2.1] - 2026-12-16
 
 ### Fixes

@@ -55,7 +55,7 @@
     },
     "packages/cli": {
       "name": "create-boring-portfolio",
-      "version": "2.2.1",
+      "version": "2.3.0",
       "bin": {
         "create-boring-portfolio": "dist/index.js",
       },
