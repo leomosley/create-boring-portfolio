@@ -13,6 +13,8 @@ export type Context = {
   readonly schema: JsonSchema
   // An example entry for each list an Item owns, e.g. a job for work
   readonly examples: { readonly [list: string]: Json }
+  // Opens the picker of Items to add, on a Portfolio that has any left
+  readonly addItems: (() => void) | undefined
 }
 
 type Target = { readonly entry: HTMLElement | undefined; readonly list: HTMLElement | undefined; readonly section: HTMLElement | undefined }
@@ -158,6 +160,7 @@ const sectionBar = (ctx: Context, section: HTMLElement) => {
         }),
     }, "⠿"),
     h("span", { class: "key" }, section.dataset.bpSection ?? ""),
+    ...(ctx.addItems ? [h("button", { type: "button", class: "plus", title: "Add a Section", onclick: ctx.addItems }, "+")] : []),
   )
 }
 
