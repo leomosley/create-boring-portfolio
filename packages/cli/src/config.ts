@@ -1,5 +1,7 @@
 import { Schema, Struct } from "effect"
 
+export const configFile = "boring-portfolio.config.json"
+
 // A URL written without its protocol, e.g. github.com/leomosley
 export const Url = Schema.String.pipe(Schema.check(Schema.isPattern(/^(?!https?:\/\/)[^\s/]+\.[^\s]+$/u)))
 

@@ -1,0 +1,20 @@
+# The Editor runs inside `astro dev` and only ever writes the Config
+
+Running `bun dev` in a Portfolio, By page or Link page turns the page into an Editor: elements that show Config content can be edited in place, list entries and Sections can be dragged to reorder, entries can be added or removed, and a floating island in a bottom corner opens a searchable menu of Registry Sections to add.
+Space is not covered, since it has no build step to hook into.
+
+The Editor is an Astro integration exported from the CLI package as `create-boring-portfolio/astro`, so it reuses the Config schema, the built Registry and the code that adds Items, and is always the same version as the Items it offers (as in 0008).
+Each Template lists it once in `integrations` and as a devDependency; it uses only `astro:server:setup` and the dev toolbar, so nothing reaches a production build.
+
+Every change is a write to `boring-portfolio.config.json` through a dev server endpoint that validates the whole Config with the Effect schema first; an invalid Config is never written, and only the values that changed are rewritten, so the rest of the file keeps its layout and `$schema` and a diff shows only the edit.
+Reordering Sections writes the `sections` key; adding a Section runs the same `shadcn add` as the CLI and seeds its example Config entry, so 0003 still holds.
+
+Sections and Templates mark what they render from the Config with a `data-bp` attribute holding its path, such as `work.0.role`, through a helper that emits nothing outside dev.
+Plain strings are edited directly on the page; Markdown strings and URLs, which do not appear on the page as written, are edited as their raw value in a popover.
+Content filled by a Source is not marked, because it does not come from the Config.
+
+## Considered Options
+
+- The CLI runs the dev server with the integration injected: the user's files stay untouched, but `bun dev` would not show the Editor.
+- A side panel generated from the JSON Schema: no markers needed, but editing happens beside the page rather than on it.
+- Matching text on the page to Config values: no markers, but Markdown, formatted dates and repeated values make it unreliable.

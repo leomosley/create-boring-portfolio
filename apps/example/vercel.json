@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
+  "buildCommand": "cd ../.. && bunx turbo run build --filter=example",
   "cleanUrls": true
 }

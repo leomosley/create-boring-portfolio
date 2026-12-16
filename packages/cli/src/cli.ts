@@ -1,6 +1,7 @@
 import { Effect, FileSystem, Option } from "effect"
 import { Argument, Command, Flag } from "effect/cli"
-import { agents, configFile, create } from "./create.ts"
+import { configFile } from "./config.ts"
+import { agents, create } from "./create.ts"
 import { existing } from "./existing.ts"
 import pkg from "../package.json" with { type: "json" }
 
