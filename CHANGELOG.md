@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.2.1] - 2026-12-16
+
+### Fixes
+
+- Make create work on Windows ([#47](https://github.com/leomosley/create-boring-portfolio/pull/47)) ([#48](https://github.com/leomosley/create-boring-portfolio/pull/48))
+
 ## [2.2.0] - 2026-12-16
 
 ### Features
