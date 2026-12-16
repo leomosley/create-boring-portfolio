@@ -21,7 +21,7 @@ While `bun run dev` runs, your Portfolio, By page and Link page can be edited wh
 
 - Click any text and type. In your bio and descriptions, Cmd/Ctrl+B makes text bold and Cmd/Ctrl+K makes a link.
 - Hover an entry to drag it, remove it or fill in values the page does not show, such as a link's URL. Hover a list to add an entry, or a Section to drag it.
-- The button in the bottom right corner switches editing off, undoes the last change (Cmd/Ctrl+Z) and adds Sections from the Registry.
+- The Editor in the bottom right corner switches editing off, undoes the last change (Cmd/Ctrl+Z) and adds Sections and other Items from the Registry; the + on a Section's handle opens it too.
 
 A change that would make the Config invalid is never saved, and a build has no trace of the Editor.
 

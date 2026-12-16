@@ -30,13 +30,15 @@ const keep = (next: ReadonlyArray<Step>) => {
 
 const same = (a: Json, b: Json) => JSON.stringify(a) === JSON.stringify(b)
 
-export const store = (initial: Json): Store => {
+// shown updates the page once a save has landed
+export const store = (initial: Json, shown: () => Promise<void>): Store => {
   let current = initial
   const save = async (next: Json, remember: boolean) => {
     const saved = await api.save(next)
     if (!saved.ok) return saved.error
     if (remember) keep([...steps(), { before: current, after: saved.body }])
     current = saved.body
+    await shown()
     return undefined
   }
   return {

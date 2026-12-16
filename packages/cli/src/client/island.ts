@@ -1,27 +1,28 @@
-import { api, type Offered, type Sections } from "./api.ts"
+import { api, type Items, type Offered } from "./api.ts"
 import { h } from "./dom.ts"
+import { logo } from "./logo.ts"
 import { editing, layer, setEditing } from "./shell.ts"
 import type { Store } from "./store.ts"
 import { toast } from "./toast.ts"
 
-const key = "boring-portfolio:editing"
-
-// Editing is on unless it was switched off in this browser
-export const remembered = () => {
+const stored = (key: string) => {
   try {
-    return localStorage.getItem(key) !== "off"
+    return localStorage.getItem(key) ?? undefined
   } catch {
-    return true
+    return undefined
   }
 }
 
-const remember = (on: boolean) => {
+const store = (key: string, value: string) => {
   try {
-    localStorage.setItem(key, on ? "on" : "off")
+    localStorage.setItem(key, value)
   } catch {}
 }
 
-// The Section this tab asked for, remembered across the reloads adding it causes
+// Editing is on unless it was switched off in this browser
+export const remembered = () => stored("boring-portfolio:editing") !== "off"
+
+// The Item this tab asked for, remembered across the reloads adding it causes
 const pendingKey = "boring-portfolio:adding"
 
 const pending = {
@@ -42,102 +43,140 @@ const pending = {
 
 const title = (name: string) => `${name[0]?.toUpperCase()}${name.slice(1).replaceAll("-", " ")}`
 
+// The order and names the picker groups Items under
+const groups: ReadonlyArray<readonly [Offered["kind"], string]> = [
+  ["Section", "Sections"],
+  ["Widget", "Widgets"],
+  ["Source", "Sources"],
+  ["Artefact", "Artefacts"],
+  ["Analytics", "Analytics"],
+  ["Host", "Hosting"],
+]
+
 const typing = () => {
   const active = document.activeElement
   return active instanceof HTMLElement && (active.isContentEditable || active.matches("input, textarea, select") || active === layer.host)
 }
 
-const sectionPicker = (sections: ReadonlyArray<Offered>, adding: (name: string) => void) => {
-  const search = h("input", { type: "search", placeholder: "Add a Section…", spellcheck: "false", "aria-label": "Search Sections" })
+const mark = (className: string) => {
+  const el = h("span", { class: className })
+  el.innerHTML = logo
+  return el
+}
+
+const picker = (items: ReadonlyArray<Offered>, adding: (name: string) => void) => {
+  const search = h("input", { type: "search", placeholder: "Search Sections, feeds, analytics…", spellcheck: "false", "aria-label": "Search Items to add" })
   const options = h("div", { class: "options", role: "listbox" })
-  const add = async (section: Offered, desc: HTMLElement) => {
+  const add = async (item: Offered, row: HTMLButtonElement) => {
     options.querySelectorAll("button").forEach((b) => (b.disabled = true))
-    desc.textContent = "Adding…"
-    adding(section.name)
-    const added = await api.addSection(section.name)
+    row.classList.add("busy")
+    adding(item.name)
+    const added = await api.addItem(item.name)
     if (added.ok) return location.reload()
     pending.set(undefined)
     options.querySelectorAll("button").forEach((b) => (b.disabled = false))
-    desc.textContent = section.description
+    row.classList.remove("busy")
     toast(added.error)
+  }
+  const option = (item: Offered) => {
+    const row: HTMLButtonElement = h(
+      "button",
+      { type: "button", class: "option", role: "option", onclick: () => add(item, row) },
+      h("span", { class: "name" }, title(item.name)),
+      h("span", { class: "desc" }, item.description),
+      h("span", { class: "plus", "aria-hidden": "true" }, "+"),
+    )
+    return row
   }
   const render = () => {
     const query = search.value.trim().toLowerCase()
-    const matches = sections.filter((s) => `${s.name} ${s.description}`.toLowerCase().includes(query))
+    const matches = items.filter((item) => `${item.name} ${item.description} ${item.kind}`.toLowerCase().includes(query))
     options.replaceChildren(
-      ...matches.map((section) => {
-        const desc = h("span", { class: "desc" }, section.description)
-        return h("button", { type: "button", class: "option", role: "option", onclick: () => add(section, desc) }, h("span", {}, title(section.name)), desc)
+      ...groups.flatMap(([kind, label]) => {
+        const found = matches.filter((item) => item.kind === kind)
+        return found.length === 0 ? [] : [h("p", { class: "group" }, label), ...found.map(option)]
       }),
-      ...(matches.length === 0 ? [h("p", { class: "empty" }, "No Section matches")] : []),
+      ...(matches.length === 0 ? [h("p", { class: "empty" }, "Nothing matches")] : []),
     )
   }
   search.addEventListener("input", render)
   search.addEventListener("keydown", (event) => event.key === "Enter" && options.querySelector<HTMLButtonElement>(".option")?.click())
   render()
-  return { el: h("div", { class: "picker" }, search, options), focus: () => search.focus() }
+  return { el: h("div", { class: "picker" }, h("p", { class: "heading" }, "Add to your Portfolio"), search, options), focus: () => search.focus() }
 }
 
-// The corner button that switches editing on and off, undoes and adds Sections
-// After a reload mid-add, waits for the Section to land, then reloads so it is on the page
+// After a reload mid-add, waits for the Item to land, then reloads so it is on the page
 const watch = async (name: string) => {
-  const sections = await api.sections()
-  if (sections.ok && sections.body.adding === name) return setTimeout(() => watch(name), 700)
+  const items = await api.items()
+  if (items.ok && items.body.adding === name) return setTimeout(() => watch(name), 700)
   location.reload()
 }
 
 // Says how adding went once the page has the result
-const settle = (sections: Sections) => {
+const settle = (items: Items) => {
   const name = pending.get()
-  if (name === undefined || sections.adding === name) return
+  if (name === undefined || items.adding === name) return
   pending.set(undefined)
-  if (sections.failed?.name === name) return toast(`Could not add ${title(name)}: ${sections.failed.error}`)
+  if (items.failed?.name === name) return toast(`Could not add ${title(name)}: ${items.failed.error}`)
   toast(`Added ${title(name)}`, "info")
 }
 
-export const island = (state: Store, sections: Sections, onToggle: (on: boolean) => void) => {
-  const mod = /Mac|iP/.test(navigator.platform) ? "⌘" : "Ctrl "
-  const toggle = h("input", { type: "checkbox", role: "switch", checked: editing() })
-  const undo = h("button", { type: "button", class: "undo", disabled: !state.canUndo() }, "Undo", h("kbd", {}, `${mod}Z`))
-  const progress = (name: string) => {
-    pending.set(name)
-    label.textContent = `Adding ${title(name)}…`
-    dot.classList.add("busy")
-  }
-  const picker = sections.offered.length > 0 ? sectionPicker(sections.offered, progress) : undefined
+const shortcut = (keys: string, what: string) => h("span", { class: "shortcut" }, h("kbd", {}, keys), what)
+
+// The corner launcher: switches editing on and off, undoes and adds Items from the Registry
+export const island = (state: Store, items: Items, onToggle: (on: boolean) => void) => {
+  const mod = /Mac|iP/.test(navigator.platform) ? "⌘" : "Ctrl+"
+  const toggle = h("input", { type: "checkbox", role: "switch", checked: editing(), "aria-label": "Edit on the page" })
+  const undo = h("button", { type: "button", class: "undo", disabled: !state.canUndo() }, "Undo")
+  const list = items.offered.length > 0 ? picker(items.offered, (name) => progress(name)) : undefined
   const panel = h(
     "div",
     { class: "panel island", hidden: true },
-    h("label", { class: "row" }, h("span", {}, "Edit on the page"), toggle),
-    h("div", { class: "row" }, undo),
-    picker?.el,
+    h(
+      "div",
+      { class: "head" },
+      mark("badge"),
+      h("span", { class: "titles" }, h("span", { class: "brand" }, "boring portfolio"), h("span", { class: "sub" }, "Editor · only while dev runs")),
+      toggle,
+    ),
+    list?.el,
+    h("div", { class: "foot" }, shortcut(`${mod}B`, "Bold"), shortcut(`${mod}K`, "Link"), shortcut(`${mod}Z`, "Undo"), undo),
   )
+  const label = h("span", { class: "label" })
   const dot = h("span", { class: "dot" })
-  const label = h("span", {})
-  const pill = h("button", { type: "button", class: "panel pill", "aria-expanded": "false" }, dot, label)
+  const launcher = h("button", { type: "button", class: "launcher", "aria-expanded": "false", "aria-label": "Open the Editor" }, mark("mark"), label, dot)
 
   const show = (on: boolean) => {
-    label.textContent = on ? "Editing" : "Edit"
-    dot.classList.toggle("on", on)
+    label.textContent = on ? "Editing" : "Viewing"
+    launcher.classList.toggle("on", on)
   }
   const open = (on: boolean) => {
     panel.hidden = !on
-    pill.setAttribute("aria-expanded", String(on))
-    if (on) picker?.focus()
+    launcher.setAttribute("aria-expanded", String(on))
+    if (!on) return
+    list?.focus()
+    store("boring-portfolio:opened", "yes")
+    layer.querySelector(".toast")?.remove()
+  }
+  const progress = (name: string) => {
+    pending.set(name)
+    label.textContent = `Adding ${title(name)}…`
+    launcher.classList.add("busy")
   }
   const runUndo = async () => {
     const error = await state.undo()
     if (error) toast(error, "info")
+    undo.disabled = !state.canUndo()
   }
 
   toggle.addEventListener("change", () => {
     setEditing(toggle.checked)
-    remember(toggle.checked)
+    store("boring-portfolio:editing", toggle.checked ? "on" : "off")
     show(toggle.checked)
     onToggle(toggle.checked)
   })
   undo.addEventListener("click", runUndo)
-  pill.addEventListener("click", () => open(panel.hidden))
+  launcher.addEventListener("click", () => open(panel.hidden))
   addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key === "Escape" && !panel.hidden) open(false)
     if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z" && editing() && !typing()) {
@@ -145,12 +184,19 @@ export const island = (state: Store, sections: Sections, onToggle: (on: boolean)
       runUndo()
     }
   })
-  addEventListener("pointerdown", (event) => !panel.hidden && !event.composedPath().some((el) => el === panel || el === pill) && open(false))
+  addEventListener("pointerdown", (event) => !panel.hidden && !event.composedPath().some((el) => el === panel || el === launcher) && open(false))
   show(editing())
-  layer.append(panel, pill)
-  settle(sections)
-  if (sections.adding) {
-    progress(sections.adding)
-    watch(sections.adding)
+  layer.append(panel, launcher)
+  settle(items)
+  if (items.adding) {
+    progress(items.adding)
+    watch(items.adding)
+  }
+  // Once per browser, point at where adding things lives
+  if (stored("boring-portfolio:opened") === undefined && list) toast("Click any text to edit it. Open the Editor in the corner to add Sections.", "info")
+  return {
+    // Opens straight to the picker, e.g. from a Section's "+"
+    add: () => open(true),
+    refreshed: () => (undo.disabled = !state.canUndo()),
   }
 }

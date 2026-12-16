@@ -1,6 +1,6 @@
 # The Editor runs inside `astro dev` and only ever writes the Config
 
-Running `bun dev` in a Portfolio, By page or Link page turns the page into an Editor: elements that show Config content can be edited in place, list entries and Sections can be dragged to reorder, entries can be added or removed, and a floating island in a bottom corner opens a searchable menu of Registry Sections to add.
+Running `bun dev` in a Portfolio, By page or Link page turns the page into an Editor: elements that show Config content can be edited in place, list entries and Sections can be dragged to reorder, entries can be added or removed, and a launcher in the bottom corner (or the + on a Section's handle) opens a searchable menu of the Registry's Items to add, grouped by kind.
 Space is not covered, since it has no build step to hook into.
 
 The Editor is an Astro integration exported from the CLI package as `create-boring-portfolio/astro`, so it reuses the Config schema, the built Registry and the code that adds Items, and is always the same version as the Items it offers (as in 0008).
@@ -12,7 +12,7 @@ Reordering Sections writes the `sections` key; adding a Section runs the same `s
 Sections and Templates mark what they render from the Config with `data-bp-*` attributes holding its path, such as `work.0.role`, through an `editable` helper that emits nothing outside dev.
 Editing is seamless: text is typed where it is shown, Markdown included, with bold and links added by shortcut and read back as Markdown; there are no forms.
 Values the page does not show as text, such as a link's URL, are typed into small chips beside the entry, and an optional value that is not set shows a placeholder to type into.
-Saving reloads the page, so the field being typed in and its caret are carried across the reload.
+A save does not reload the page: the dev server holds back the reload Vite sends for the Editor's own write, and the page is rendered again and morphed in place, so nothing flickers and typing in another field carries on. Changes that do reload, such as adding an Item, carry the field being typed in and its caret across.
 Content filled by a Source is not marked, because it does not come from the Config.
 
 ## Considered Options

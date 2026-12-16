@@ -31,24 +31,51 @@ const ok = (body: unknown) => ({ status: 200, body })
 const run = <A, E>(effect: Effect.Effect<A, E, any>) =>
   Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeServices.layer)) as Effect.Effect<A, E>)
 
+type Write = (write: () => Promise<void>) => Promise<void>
+
+type Hot = { send: (...args: ReadonlyArray<unknown>) => void }
+
+const fullReload = (payload: unknown) => typeof payload === "object" && payload !== null && "type" in payload && payload.type === "full-reload"
+
+// The page shows a save by updating itself in place, so the full reload Vite sends for the write is held back
+const quietly = (hot: Hot): Write => {
+  const send = hot.send.bind(hot)
+  let taken: (() => void) | undefined
+  hot.send = (...args) => {
+    if (taken && fullReload(args[0])) return taken()
+    send(...args)
+  }
+  // Resolves once the dev server has taken the write in, so the next render shows it, or after a second if it never says
+  return async (write) => {
+    const done = new Promise<void>((resolve) => {
+      taken = resolve
+      setTimeout(resolve, 1000)
+    })
+    await write()
+    await done
+    taken = undefined
+  }
+}
+
+const loudly: Write = (write) => write()
+
 // next gets the file's text and gives the new Config as JSON text
-const writeConfig = async (file: string, next: (current: string) => string) => {
+const writeConfig = async (file: string, next: (current: string) => string, write: Write = loudly) => {
   const current = await readFile(file, "utf8")
   const saved = save(current, next(current))
   if (Result.isFailure(saved)) return saved
-  await writeFile(file, saved.success)
+  await write(() => writeFile(file, saved.success))
   return saved
 }
 
-// The Portfolio's Sections that are not on the page yet; the By and Link pages have none
-const offered = (root: string) =>
-  missing("portfolio", root).pipe(Effect.map(({ offered }) => offered.filter((item) => item.kind === "Section")))
+// The Portfolio's Items that are not in it yet, such as Sections or an RSS feed; the By and Link pages have none
+const offered = (root: string) => missing("portfolio", root).pipe(Effect.map(({ offered }) => offered))
 
-// Seeds the Section's example data before its files land, so the page never renders it without data
-const addSection = (file: string, root: string, name: string) =>
+// Seeds the Item's example data before its files land, so the page never renders it without data
+const addItem = (file: string, root: string, name: string) =>
   Effect.gen(function* () {
     const { all, present } = yield* missing("portfolio", root)
-    if (!(yield* offered(root)).some((item) => item.name === name)) return { status: 400, body: { error: `${name} is not a Section that can be added` } }
+    if (!(yield* offered(root)).some((item) => item.name === name)) return { status: 400, body: { error: `${name} is not an Item that can be added` } }
     const items = Registry.withRequired(all, [name]).filter((item) => !present.includes(item.name))
     const seeded = yield* Effect.promise(() => writeConfig(file, (current) => {
         const config = JSON.parse(current)
@@ -59,10 +86,10 @@ const addSection = (file: string, root: string, name: string) =>
     return ok({ added: items.map((item) => item.name) })
   })
 
-// Adding a Section outlives the page that asked for it, since seeding its data reloads the page
+// Adding an Item outlives the page that asked for it, since seeding its data reloads the page
 type Progress = { readonly adding?: string; readonly failed?: { readonly name: string; readonly error: string } }
 
-const routes = (file: string, root: string): Record<string, Partial<Record<Method, Handler>>> => {
+const routes = (file: string, root: string, quiet: Write): Record<string, Partial<Record<Method, Handler>>> => {
   let progress: Progress = {}
   const track = (name: string, adding: Promise<{ readonly status: number; readonly body: unknown }>) => {
     progress = { adding: name }
@@ -81,7 +108,7 @@ const routes = (file: string, root: string): Record<string, Partial<Record<Metho
       GET: async () => ok(JSON.parse(await readFile(file, "utf8"))),
       PUT: async (req) => {
         const body = await text(req)
-        const saved = await writeConfig(file, () => body)
+        const saved = await writeConfig(file, () => body, quiet)
         if (Result.isFailure(saved)) return { status: 400, body: { error: saved.failure } }
         return ok(JSON.parse(saved.success))
       },
@@ -94,15 +121,15 @@ const routes = (file: string, root: string): Record<string, Partial<Record<Metho
         return ok(Object.fromEntries(items.flatMap((i) => (i.template === "portfolio" && Array.isArray(i.config) ? [[i.name, i.config[0]]] : []))))
       },
     },
-    "/sections": {
+    "/items": {
       GET: async () => {
-        const sections = dirname(file) === root ? await run(offered(root)) : []
-        return ok({ offered: sections.map(({ name, description }) => ({ name, description })), ...progress })
+        const items = dirname(file) === root ? await run(offered(root)) : []
+        return ok({ offered: items.map(({ name, description, kind }) => ({ name, description, kind })), ...progress })
       },
       POST: async (req) => {
         if (progress.adding) return { status: 409, body: { error: `Still adding ${progress.adding}` } }
         const { name } = JSON.parse(await text(req))
-        return track(name, run(addSection(file, root, name)))
+        return track(name, run(addItem(file, root, name)))
       },
     },
   }
@@ -117,8 +144,8 @@ const reply = (res: ServerResponse, { status, body }: { readonly status: number;
   res.end(JSON.stringify(body))
 }
 
-const handle = (file: string, root: string) => {
-  const table = routes(file, root)
+const handle = (file: string, root: string, quiet: Write) => {
+  const table = routes(file, root, quiet)
   return async (req: IncomingMessage, res: ServerResponse) => {
     const handler = table[(req.url ?? "").split("?")[0] ?? ""]?.[req.method as Method]
     if (handler === undefined) return reply(res, { status: 404, body: { error: `no ${req.method} ${req.url}` } })
@@ -141,7 +168,7 @@ export default (): AstroIntegration => ({
     },
     "astro:server:setup": ({ server }) => {
       const root = server.config.root.replace(/\/$/, "")
-      server.middlewares.use(base, handle(find(root), root))
+      server.middlewares.use(base, handle(find(root), root, quietly(server.environments.client.hot as unknown as Hot)))
     },
   },
 })

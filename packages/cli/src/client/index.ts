@@ -4,6 +4,7 @@ import { placeCaret, selectAll } from "./caret.ts"
 import { chrome } from "./chrome.ts"
 import { island, remembered } from "./island.ts"
 import { takeDraft } from "./drafts.ts"
+import { refresh } from "./page.ts"
 import { type JsonSchema, schemaAt } from "./fields.ts"
 import { begin } from "./session.ts"
 import { editing, mount, setEditing } from "./shell.ts"
@@ -48,16 +49,29 @@ const resume = (state: Store, schema: JsonSchema, bars: ReturnType<typeof chrome
   placeCaret(el, draft.caret ?? 0)
 }
 
-const boot = async () => {
-  const [config, schema, examples, sections] = await Promise.all([api.config(), api.schema(), api.examples(), api.sections()])
-  mount()
-  const errors = [config, schema, examples, sections].flatMap((reply) => (reply.ok ? [] : [reply.error]))
-  if (!config.ok || !schema.ok || !examples.ok || !sections.ok) return toast(`The Editor could not start: ${errors.join("; ")}`)
-  const state = store(config.body)
-  const bars = chrome({ state, schema: schema.body, examples: examples.body }, editing)
+// Each field shows what it is called while it is empty
+const label = () =>
   document.querySelectorAll<HTMLElement>("[data-bp-field]").forEach((el) => (el.dataset.bpPlaceholder = name(parsePath(el.dataset.bpField ?? ""))))
+
+const boot = async () => {
+  const [config, schema, examples, items] = await Promise.all([api.config(), api.schema(), api.examples(), api.items()])
+  mount()
+  const errors = [config, schema, examples, items].flatMap((reply) => (reply.ok ? [] : [reply.error]))
+  if (!config.ok || !schema.ok || !examples.ok || !items.ok) return toast(`The Editor could not start: ${errors.join("; ")}`)
+  // A save updates the page in place, then picks up where typing was, e.g. in a new entry
+  const shown = async () => {
+    await refresh()
+    label()
+    bars.hide()
+    corner.refreshed()
+    resume(state, schema.body, bars)
+  }
+  const state = store(config.body, shown)
+  const addItems = items.body.offered.length > 0 ? () => corner.add() : undefined
+  const bars = chrome({ state, schema: schema.body, examples: examples.body, addItems }, editing)
+  label()
   setEditing(remembered())
-  island(state, sections.body, (on) => !on && bars.hide())
+  const corner = island(state, items.body, (on) => !on && bars.hide())
   // Before the browser handles the press, so the caret lands where it was clicked
   addEventListener(
     "pointerdown",
