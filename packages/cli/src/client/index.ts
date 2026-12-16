@@ -1,6 +1,7 @@
-import { parsePath, type Path, set } from "../json.ts"
+import { get, parsePath, type Path, set } from "../json.ts"
 import { api } from "./api.ts"
 import { placeCaret, selectAll } from "./caret.ts"
+import { chrome } from "./chrome.ts"
 import { takeDraft } from "./drafts.ts"
 import { type JsonSchema, schemaAt } from "./fields.ts"
 import { begin } from "./session.ts"
@@ -27,11 +28,18 @@ const start = (state: Store, schema: JsonSchema, el: HTMLElement) => {
   })
 }
 
-// Back in the field that was being typed in before the save reloaded the page
-const resume = (state: Store, schema: JsonSchema) => {
+const first = (path: string) =>
+  document.querySelector<HTMLElement>(`[data-bp-field="${CSS.escape(path)}"]`) ??
+  document.querySelector(`[data-bp-entry="${CSS.escape(path)}"]`)?.querySelector<HTMLElement>("[data-bp-field]") ??
+  undefined
+
+// Back in the field that was being typed in before the save reloaded the page, or in a new entry's first value
+const resume = (state: Store, schema: JsonSchema, bars: ReturnType<typeof chrome>) => {
   const draft = takeDraft()
-  const el = draft && document.querySelector<HTMLElement>(`[data-bp-field="${CSS.escape(draft.path)}"]`)
-  if (!draft || !el) return
+  if (!draft) return
+  const el = first(draft.path)
+  const entry = document.querySelector<HTMLElement>(`[data-bp-entry="${CSS.escape(draft.path)}"]`)
+  if (!el) return entry && bars.focusEntry(entry)
   start(state, schema, el)
   el.focus()
   if (draft.html === undefined) return selectAll(el)
@@ -40,11 +48,12 @@ const resume = (state: Store, schema: JsonSchema) => {
 }
 
 const boot = async () => {
-  const [config, schema] = await Promise.all([api.config(), api.schema()])
+  const [config, schema, examples] = await Promise.all([api.config(), api.schema(), api.examples()])
   mount()
-  const errors = [config, schema].flatMap((reply) => (reply.ok ? [] : [reply.error]))
-  if (!config.ok || !schema.ok) return toast(`The Editor could not start: ${errors.join("; ")}`)
+  const errors = [config, schema, examples].flatMap((reply) => (reply.ok ? [] : [reply.error]))
+  if (!config.ok || !schema.ok || !examples.ok) return toast(`The Editor could not start: ${errors.join("; ")}`)
   const state = store(config.body)
+  const bars = chrome({ state, schema: schema.body, examples: examples.body }, editing)
   document.querySelectorAll<HTMLElement>("[data-bp-field]").forEach((el) => (el.dataset.bpPlaceholder = name(parsePath(el.dataset.bpField ?? ""))))
   setEditing(true)
   // Before the browser handles the press, so the caret lands where it was clicked
@@ -56,9 +65,19 @@ const boot = async () => {
     },
     true,
   )
-  // Links that are being edited do not navigate
-  addEventListener("click", (event) => editing() && fieldAt(event.target) && event.preventDefault(), true)
-  resume(state, schema.body)
+  addEventListener(
+    "click",
+    (event) => {
+      const el = fieldAt(event.target)
+      if (!editing() || !el) return
+      // Links that are being edited do not navigate
+      event.preventDefault()
+      // Text standing in for a value that is not set, such as "now" for a job's end, is typed over
+      if (get(state.config(), parsePath(el.dataset.bpField ?? "")) === undefined) selectAll(el)
+    },
+    true,
+  )
+  resume(state, schema.body, bars)
 }
 
 boot()

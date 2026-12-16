@@ -26,10 +26,24 @@ button {
 }
 button:hover { background: #222; }
 .chip { display: flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.25rem 0.2rem 0.55rem; border-radius: 8px; max-width: calc(100vw - 1rem); }
-.chip .key { color: #8a8a8a; font-size: 12px; }
 .chip .value { outline: none; min-width: 4ch; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
 .chip .value:empty::before { content: attr(data-placeholder); color: #6b6b6b; }
 .chip button { padding: 0.1rem 0.45rem; font-size: 12px; border-color: transparent; color: #a1a1a1; }
+.key { color: #8a8a8a; font-size: 11px; }
+.bar { display: flex; align-items: center; gap: 0.1rem; padding: 0.15rem; border-radius: 8px; max-width: calc(100vw - 8px); overflow-x: auto; }
+.bar button { border-color: transparent; color: #8a8a8a; padding: 0.05rem 0.45rem; }
+.bar .handle { cursor: grab; touch-action: none; }
+.bar .handle:active { cursor: grabbing; }
+.bar .remove:hover { color: #f87171; }
+.bar.section .key { padding-right: 0.5rem; font-size: 12px; }
+.field { display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.1rem 0.45rem; border-left: 1px solid #2b2b2b; }
+.field .value { outline: none; min-width: 3ch; max-width: 18rem; overflow: hidden; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; color: #d4d4d4; }
+.field .value:focus { color: #fff; }
+.field .value:empty::before { content: attr(data-placeholder); color: #5c5c5c; }
+.bar .choice { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #d4d4d4; border-color: #2b2b2b; padding: 0 0.4rem; }
+.add { padding: 0.15rem 0.65rem; font-size: 12px; color: #a1a1a1; border-radius: 999px; }
+.add:hover { color: #ededed; background: #1c1c1c; }
+.line { position: fixed; z-index: 2147483647; background: #ededed; border-radius: 1px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4); pointer-events: none; }
 .toast { left: 50%; bottom: 1rem; transform: translateX(-50%); padding: 0.5rem 0.75rem; max-width: min(32rem, calc(100vw - 2rem)); white-space: pre-wrap; }
 .toast.error { border-color: #7f1d1d; }
 `

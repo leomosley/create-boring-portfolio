@@ -15,4 +15,5 @@ export const api = {
   config: () => request<Json>("/config"),
   save: (config: Json) => request<Json>("/config", { method: "PUT", body: JSON.stringify(config) }),
   schema: () => request<JsonSchema>("/schema"),
+  examples: () => request<{ readonly [list: string]: Json }>("/examples"),
 }

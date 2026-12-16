@@ -1,24 +1,24 @@
 ---
-import { config, markdown, url } from "../lib/site"
+import { config, dev, editable, markdown, url } from "../lib/site"
 
 type Job = { name: string; url: string; role: string; from: string; to?: string; description?: string }
 
 const work: ReadonlyArray<Job> = config.work
 ---
 
-<section>
+<section {...editable({ section: "work" })}>
   <h2>Work</h2>
-  <ol class="rows">
+  <ol class="rows" {...editable({ list: "work" })}>
     {
-      work.map((job) => (
-        <li>
+      work.map((job, i) => (
+        <li {...editable({ entry: `work.${i}` })}>
           <span>
-            <a href={url(job.url)}>{job.name}</a> · {job.role}
+            <a href={url(job.url)} {...editable({ field: `work.${i}.name` })}>{job.name}</a> · <span {...editable({ field: `work.${i}.role` })}>{job.role}</span>
           </span>
           <time>
-            {job.from} – {job.to ?? "now"}
+            <span {...editable({ field: `work.${i}.from` })}>{job.from}</span> – <span {...editable({ field: `work.${i}.to` })}>{job.to ?? "now"}</span>
           </time>
-          {job.description && <p class="muted" set:html={markdown(job.description)} />}
+          {(job.description || dev) && <p class="muted" {...editable({ field: `work.${i}.description`, markdown: true })} set:html={markdown(job.description ?? "")} />}
         </li>
       ))
     }

@@ -4,9 +4,11 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import { dirname, join } from "node:path"
 import { text } from "node:stream/consumers"
 import type { AstroIntegration } from "astro"
-import { Result } from "effect"
+import { NodeServices } from "@effect/platform-node"
+import { Effect, Result } from "effect"
 import { configFile, jsonSchema } from "./config.ts"
 import { save } from "./editor.ts"
+import * as Registry from "./registry.ts"
 import { base } from "./route.ts"
 
 type Method = "GET" | "PUT" | "POST"
@@ -34,6 +36,13 @@ const routes = (file: string): Record<string, Partial<Record<Method, Handler>>> 
     },
   },
   "/schema": { GET: async () => ok(jsonSchema()) },
+  // A new entry starts as the example its Item gives, e.g. a job for work
+  "/examples": {
+    GET: async () => {
+      const items = await Effect.runPromise(Registry.items.pipe(Effect.provide(NodeServices.layer)))
+      return ok(Object.fromEntries(items.flatMap((i) => (i.template === "portfolio" && Array.isArray(i.config) ? [[i.name, i.config[0]]] : []))))
+    },
+  },
 })
 
 // Another site open in the browser must not be able to write the Config

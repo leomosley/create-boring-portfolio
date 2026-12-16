@@ -25,12 +25,12 @@ const head = Object.values(import.meta.glob<{ default: any }>("../head/*.astro",
         <span class="muted">{handle}</span>
       </header>
       <slot />
-      <footer>
+      <footer {...editable({ list: "links" })}>
         {
-          config.links.map((link) => {
+          config.links.map((link, n) => {
             const i = icon(link)
             return (
-              <a href={url(link)} aria-label={label(link)}>
+              <a href={url(link)} aria-label={label(link)} {...editable({ entry: `links.${n}` })}>
                 {i ? <svg viewBox="0 0 24 24" set:html={`<path d="${i.path}"/>`} /> : label(link)}
               </a>
             )
