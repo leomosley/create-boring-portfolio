@@ -1,0 +1,6 @@
+{
+  "kind": "Section",
+  "description": "Papers you have written, linking to a PDF in public/ or a page such as arXiv",
+  "weight": 3,
+  "config": [{ "title": "Paper title", "url": "arxiv.org/abs/0000.00000", "venue": "Preprint", "date": "2026" }]
+}

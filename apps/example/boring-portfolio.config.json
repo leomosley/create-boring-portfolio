@@ -7,6 +7,21 @@
     "github.com/leomosley",
     "www.linkedin.com/in/leo-mosley-22b7b229b"
   ],
+  "papers": [
+    {
+      "title": "Typed configuration for static sites",
+      "url": "/papers/dissertation.pdf",
+      "venue": "BSc dissertation",
+      "date": "2026"
+    },
+    {
+      "title": "Attention Is All You Need",
+      "url": "arxiv.org/abs/1706.03762",
+      "venue": "NeurIPS",
+      "date": "2017",
+      "description": "With **Vaswani et al.**"
+    }
+  ],
   "work": [
     {
       "name": "Example",

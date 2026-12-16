@@ -104,9 +104,9 @@ test("adds the By page before Items, so a failed Item leaves a resumable Portfol
 })
 
 test("the checklist lets the user pick Items", async () => {
-  // Below "select all" and "select none" come blog, projects, work, then github:
+  // Below "select all" and "select none" come blog, papers, projects, work, then github:
   // untick blog and projects, tick work, untick github
-  const keys = ["down", "down", "space", "down", "space", "down", "space", "down", "space", "enter"]
+  const keys = ["down", "down", "space", "down", "down", "space", "down", "space", "down", "space", "enter"]
   const r = await cli(["site"], { answers: ["", "", "", "", "", "", keys, ""] })
   // rss is a default extra but needs the blog, so only opengraph and sitemap stay
   expect(shadcn(r)).toEqual(["portfolio-opengraph", "portfolio-sitemap", "portfolio-work"])
@@ -116,7 +116,7 @@ test("the checklist lets the user pick Items", async () => {
 
 test("an Item brings in the Items it requires", async () => {
   // untick blog and projects, keep github
-  const keys = ["down", "down", "space", "down", "space", "enter"]
+  const keys = ["down", "down", "space", "down", "down", "space", "enter"]
   const r = await cli(["site"], { answers: ["", "", "", "", "", "", keys, ""] })
   expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-opengraph", "portfolio-projects", "portfolio-sitemap"])
 })

@@ -37,3 +37,10 @@ test("accepts an icon as a public/ path or a URL, but not a relative path", () =
   expect(decode({ ...config, icon: "cdn.example.com/icon.png" })._tag).toBe("Success")
   expect(decode({ ...config, icon: "img/icon.png" })._tag).toBe("Failure")
 })
+
+test("accepts a paper as a public/ PDF or a URL, but not a relative path", () => {
+  const paper = { title: "Attention Is All You Need", date: "2017" }
+  expect(decode({ ...config, papers: [{ ...paper, url: "/papers/attention.pdf" }] })._tag).toBe("Success")
+  expect(decode({ ...config, papers: [{ ...paper, url: "arxiv.org/abs/1706.03762" }] })._tag).toBe("Success")
+  expect(decode({ ...config, papers: [{ ...paper, url: "papers/attention.pdf" }] })._tag).toBe("Failure")
+})

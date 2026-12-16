@@ -1,0 +1,28 @@
+---
+import { config, markdown, url } from "../lib/site"
+
+type Paper = { title: string; url: string; date: string; venue?: string; description?: string }
+
+const papers: ReadonlyArray<Paper> = config.papers
+
+// A path names a PDF in public/
+const href = (u: string) => (u.startsWith("/") ? u : url(u))
+---
+
+<section>
+  <h2>Papers</h2>
+  <ol class="rows">
+    {
+      papers.map((paper) => (
+        <li>
+          <span>
+            <a href={href(paper.url)}>{paper.title}</a>
+            {paper.venue && <> · {paper.venue}</>}
+          </span>
+          <time>{paper.date}</time>
+          {paper.description && <p class="muted" set:html={markdown(paper.description)} />}
+        </li>
+      ))
+    }
+  </ol>
+</section>
