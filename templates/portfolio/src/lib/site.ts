@@ -43,6 +43,9 @@ type Mark = {
   readonly section?: string
 }
 
+// During dev an optional value is shown even when it is not set, so the Editor has a place to type it
+export const dev = import.meta.env.DEV
+
 // Marks what the page shows from the Config, e.g. editable({ field: "work.0.role" }), so the Editor can change it during dev; a build gets no marks
 export const editable = (mark: Mark): Record<string, string> =>
   import.meta.env.DEV ? Object.fromEntries(Object.entries(mark).map(([key, value]) => [`data-bp-${key}`, String(value)])) : {}
