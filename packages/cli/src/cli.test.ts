@@ -10,7 +10,7 @@ test("--yes in an empty folder creates a Portfolio with a valid Config", async (
 })
 
 test("prompts for name, domain and bio", async () => {
-  const { json } = await cli(["site"], { answers: ["", "Ada", "ada.dev", "I **build** things.", "", "", ""] })
+  const { json } = await cli(["site"], { answers: ["", "Ada", "ada.dev", "I **build** things.", "", "", "", ""] })
   expect(json("site/boring-portfolio.config.json")).toMatchObject({
     name: "Ada",
     domain: "ada.dev",
@@ -39,7 +39,7 @@ test.each([
 })
 
 test("asks for the GitHub username when it cannot be detected", async () => {
-  const r = await cli(["site"], { answers: ["ada", "", "", "", "", "", ""], http: github })
+  const r = await cli(["site"], { answers: ["ada", "", "", "", "", "", "", ""], http: github })
   expect(config(r)).toMatchObject({ name: "Ada Lovelace", links: ["github.com/ada", "www.linkedin.com/in/ada"] })
 })
 
@@ -50,7 +50,7 @@ test("falls back to plain defaults when GitHub is unreachable", async () => {
 })
 
 test("rejects a domain written with https://", async () => {
-  const r = await cli(["site"], { answers: ["", "Ada", "https://ada.dev", "ada.dev", "", "", "", ""] })
+  const r = await cli(["site"], { answers: ["", "Ada", "https://ada.dev", "ada.dev", "", "", "", "", ""] })
   expect(config(r)).toMatchObject({ domain: "ada.dev" })
 })
 
@@ -62,9 +62,22 @@ test("adds a By page by default", async () => {
 })
 
 test("skips the By page when declined", async () => {
-  const r = await cli(["site"], { answers: ["", "", "", "", ["n"], "", ""] })
+  const r = await cli(["site"], { answers: ["", "", "", "", ["n"], "", "", ""] })
   expect(config(r).by).toBeUndefined()
   expect(Object.keys(r.files).some((f) => f.startsWith("site/by/"))).toBe(false)
+})
+
+test("the link page is opt-in", async () => {
+  const r = await cli(["site", "--yes"])
+  expect(config(r).link).toBeUndefined()
+  expect(Object.keys(r.files).some((f) => f.startsWith("site/link/"))).toBe(false)
+})
+
+test("--link adds a link page with a first link to the Portfolio", async () => {
+  const r = await cli(["site", "--yes", "--link"])
+  expect(config(r).link).toEqual([{ title: "Portfolio", url: "example.com", slug: "me", thumbnail: "large" }])
+  expect(r.files["site/link/src/pages/index.astro"]).toContain("links.map")
+  expect(r.calls).toContain("npm install @ site/link")
 })
 
 const shadcn = (r: Awaited<ReturnType<typeof cli>>) =>
@@ -82,7 +95,7 @@ test("the checklist lets the user pick Items", async () => {
   // Below "select all" and "select none" come blog, projects, work, then github:
   // untick blog and projects, tick work, untick github
   const keys = ["down", "down", "space", "down", "space", "down", "space", "down", "space", "enter"]
-  const r = await cli(["site"], { answers: ["", "", "", "", "", keys, ""] })
+  const r = await cli(["site"], { answers: ["", "", "", "", "", "", keys, ""] })
   // rss is a default extra but needs the blog, so only opengraph and sitemap stay
   expect(shadcn(r)).toEqual(["portfolio-opengraph", "portfolio-sitemap", "portfolio-work"])
   expect(config(r).work).toHaveLength(1)
@@ -92,14 +105,14 @@ test("the checklist lets the user pick Items", async () => {
 test("an Item brings in the Items it requires", async () => {
   // untick blog and projects, keep github
   const keys = ["down", "down", "space", "down", "space", "enter"]
-  const r = await cli(["site"], { answers: ["", "", "", "", "", keys, ""] })
+  const r = await cli(["site"], { answers: ["", "", "", "", "", "", keys, ""] })
   expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-opengraph", "portfolio-projects", "portfolio-sitemap"])
 })
 
 test("customising extras offers the light Items", async () => {
   // contributions, opengraph, rss, sitemap, vercel-analytics, vercel: tick vercel-analytics, which requires vercel
   const extras = ["down", "down", "down", "down", "down", "down", "space", "enter"]
-  const r = await cli(["site"], { answers: ["", "", "", "", "", "", ["y"], extras] })
+  const r = await cli(["site"], { answers: ["", "", "", "", "", "", "", ["y"], extras] })
   expect(shadcn(r)).toEqual([
     "portfolio-blog",
     "portfolio-github",
@@ -138,6 +151,14 @@ test("adds a Space to a Portfolio without one", async () => {
   expect(r.files["space/index.html"]).toContain("data-bio")
   expect(r.files[".github/workflows/space.yml"]).toContain("NEKOWEB_API_KEY")
   expect(r.files["space/widgets/.keep"]).toBe("")
+})
+
+test("adds a link page to a Portfolio without one, but never a second", async () => {
+  const r = await cli([], { files: portfolio(), answers: [["down", "down", "enter"]] })
+  expect(root(r).link).toEqual([{ title: "Portfolio", url: "ada.dev", slug: "me", thumbnail: "large" }])
+  expect(r.files["link/astro.config.mjs"]).toContain("redirects")
+  const again = await cli(["--link"], { files: portfolio({ link: [] }) })
+  expect(String(again.exit)).toContain("already has a link page")
 })
 
 test("never offers a second Space", async () => {

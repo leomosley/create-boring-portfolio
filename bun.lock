@@ -55,7 +55,7 @@
     },
     "packages/cli": {
       "name": "create-boring-portfolio",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "bin": {
         "create-boring-portfolio": "dist/index.js",
       },
@@ -73,6 +73,18 @@
         "@fontsource-variable/azeret-mono": "^5.3.1",
         "@fontsource-variable/manrope": "^5.3.2",
         "astro": "^7.5.1",
+      },
+      "devDependencies": {
+        "@astrojs/check": "^0.9.12",
+        "typescript": "^5",
+      },
+    },
+    "templates/link": {
+      "name": "link",
+      "dependencies": {
+        "@fontsource-variable/manrope": "^5.3.2",
+        "astro": "^7.5.1",
+        "simple-icons": "^16.41.0",
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
@@ -635,6 +647,8 @@
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
     "linebreak": ["linebreak@1.1.0", "", { "dependencies": { "base64-js": "0.0.8", "unicode-trie": "^2.0.0" } }, "sha512-MHp03UImeVhB7XZtjd0E4n6+3xr5Dq/9xI/5FptGk5FrbDR3zagPa2DS6U8ks/3HjbKWG9Q1M2ufOzxV2qLYSQ=="],
+
+    "link": ["link@workspace:templates/link"],
 
     "lru-cache": ["lru-cache@11.6.0", "", {}, "sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ=="],
 

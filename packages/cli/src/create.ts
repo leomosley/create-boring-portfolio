@@ -40,6 +40,16 @@ export const install = (dir: string) =>
     yield* (yield* Sh)(packageManager(), ["install"], dir)
   })
 
+// Writes a separate Site, such as the By page, into its folder inside the Portfolio
+export const addSite = (template: Registry.Template, dir: string) =>
+  Effect.gen(function* () {
+    yield* writeTemplate(template, dir)
+    yield* install(dir)
+  })
+
+// A first link on a new link page, pointing at the Portfolio with its preview image
+export const linkExample = (domain: string) => [{ title: "Portfolio", url: domain, slug: "me", thumbnail: "large" }]
+
 export const validUrl = (value: string) =>
   Schema.is(Url)(value) ? Effect.succeed(value) : Effect.fail("write it without https://, e.g. example.com")
 
@@ -62,16 +72,24 @@ export const create = (dir: string, flags: Flags) =>
       validate: validUrl,
     })
     const bio = yield* text(yes, { message: "Bio?", initial: github.bio || "I build things.", given: flags.bio, flag: "bio" })
-    const by = !flags.noBy && (yield* confirm(yes || flags.items !== undefined, `Add a By page at by.${domain}?`, true))
+    const asked = yes || flags.items !== undefined
+    const by = !flags.noBy && (yield* confirm(asked, `Add a By page at by.${domain}?`, true))
+    const link = flags.link || (yield* confirm(asked, `Add a link page at link.${domain}?`, false))
     const all = yield* Registry.items
     const items = yield* Items.choose(flags, all.filter((i) => i.template === "portfolio" && Registry.listed(i)), all)
     yield* writeTemplate("portfolio", dir)
-    yield* writeConfig(dir, { domain, name, bio, links: github.links, ...Items.examples(items), ...(by && { by: [domain] }) })
+    yield* writeConfig(dir, {
+      domain,
+      name,
+      bio,
+      links: github.links,
+      ...Items.examples(items),
+      ...(by && { by: [domain] }),
+      ...(link && { link: linkExample(domain) }),
+    })
     yield* install(dir)
     yield* Items.add(dir, items)
-    if (by) {
-      yield* writeTemplate("by", `${dir}/by`)
-      yield* install(`${dir}/by`)
-    }
+    if (by) yield* addSite("by", `${dir}/by`)
+    if (link) yield* addSite("link", `${dir}/link`)
     yield* Console.log(`\nDone. Next:\n  cd ${dir}\n  ${packageManager()} run dev\n\nEdit ${configFile} to change your Portfolio.\n${agents}`)
   })

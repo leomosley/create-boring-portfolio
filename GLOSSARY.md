@@ -5,7 +5,7 @@ A tool that creates small personal websites for developers and lets them grow th
 ## Kinds of site
 
 **Site**:
-Any website the tool creates and the user owns; every Site is a Portfolio, a By page or a Space.
+Any website the tool creates and the user owns; every Site is a Portfolio, a By page, a Link page or a Space.
 _Avoid_: App, project
 
 **Portfolio**:
@@ -14,14 +14,22 @@ _Avoid_: Homepage, CV
 
 **By page**:
 A Site listing all of a user's projects and websites on one page, served on the `by.` subdomain of their Portfolio; recommended, so every new Portfolio gets one unless the user opts out.
-_Avoid_: Showcase, links page
+_Avoid_: Showcase
+
+**Link page**:
+An optional Site of the links a user wants to share, each with an optional short link and thumbnail, served on the `link.` subdomain of their Portfolio.
+_Avoid_: Link-in-bio, linktree, links page
+
+**Short link**:
+A path on the Link page, such as `link.ada.dev/cv`, that redirects to one of its links.
+_Avoid_: Slug, alias, vanity URL
 
 **Space**:
 An optional extra Site that is a fun, personal corner of the web, always hosted on Nekoweb; it belongs to an existing Portfolio and shares its Config.
 _Avoid_: Cyberspace, homepage, den, html site
 
 **Template**:
-A starting point for one kind of Site, named after its kind of Site: `portfolio`, `by` or `space`.
+A starting point for one kind of Site, named after its kind of Site: `portfolio`, `by`, `link` or `space`.
 _Avoid_: Base, starter, boilerplate, target
 
 **Core**:

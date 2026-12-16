@@ -10,10 +10,11 @@ const config = {
   bio: "Software Engineer @ [Elanco](https://elanco.com).",
   links: ["github.com/leomosley", "x.com/leomosly"],
   by: ["pigeon.mosly.dev"],
+  link: [{ title: "Pigeon", url: "pigeon.mosly.dev", slug: "pigeon", thumbnail: "large" }],
   space: { domain: "mosly.space" },
 }
 
-test("accepts a Portfolio with a By page and Space", () => {
+test("accepts a Portfolio with a By page, link page and Space", () => {
   expect(decode(config)._tag).toBe("Success")
 })
 
@@ -23,4 +24,10 @@ test("rejects URLs written with a protocol", () => {
 
 test("rejects keys no Item owns", () => {
   expect(decode({ ...config, blog: {} }, { onExcessProperty: "error" })._tag).toBe("Failure")
+})
+
+test("rejects two links with the same slug", () => {
+  const link = { title: "CV", url: "mosly.dev/cv", slug: "cv" }
+  expect(decode({ ...config, link: [link] })._tag).toBe("Success")
+  expect(decode({ ...config, link: [link, { ...link, url: "mosly.dev/resume" }] })._tag).toBe("Failure")
 })

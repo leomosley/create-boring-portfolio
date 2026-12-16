@@ -16,6 +16,7 @@ export const command = Command.make(
     domain: text("domain", "Your Portfolio's domain, without https://"),
     bio: text("bio", "Your bio; Markdown bold and links only"),
     noBy: Flag.Boolean("no-by").pipe(Flag.withDefault(false), Flag.withDescription("Do not add a By page")),
+    link: Flag.Boolean("link").pipe(Flag.withDefault(false), Flag.withDescription("Add a link page on link.<domain>")),
     items: text("items", "Comma-separated Items to add, instead of the checklists").pipe(
       Flag.map((items) => items?.split(",").map((item) => item.trim()).filter(Boolean)),
     ),
@@ -31,7 +32,7 @@ export const command = Command.make(
 
 export const run = Command.runWith(
   command.pipe(
-    Command.withDescription(`Create a Portfolio, or run inside one to add Items or a Space. Every prompt has a flag. ${agents}`),
+    Command.withDescription(`Create a Portfolio, or run inside one to add Items, a link page or a Space. Every prompt has a flag. ${agents}`),
   ),
   { version: "2.0.0" },
 )

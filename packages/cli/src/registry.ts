@@ -1,7 +1,7 @@
 import { Effect, FileSystem, Schema } from "effect"
 import { fileURLToPath } from "node:url"
 
-export const Template = Schema.Literals(["portfolio", "by", "space"])
+export const Template = Schema.Literals(["portfolio", "by", "link", "space"])
 export type Template = typeof Template.Type
 
 export const Kind = Schema.Literals(["Section", "Widget", "Source", "Artefact", "Host", "Analytics"])

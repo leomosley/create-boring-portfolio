@@ -11,6 +11,7 @@ export type Flags = {
   readonly domain?: string | undefined
   readonly bio?: string | undefined
   readonly noBy: boolean
+  readonly link: boolean
   readonly items?: ReadonlyArray<string> | undefined
   readonly space?: string | undefined
 }

@@ -34,11 +34,27 @@ const SpaceItems = {
   ),
 }
 
+// A link on the link page; a slug also makes link.<domain>/<slug> redirect to it
+const Link = Schema.Struct({
+  title: Schema.NonEmptyString,
+  url: Url,
+  slug: Schema.optionalKey(Schema.String.pipe(Schema.check(Schema.isPattern(/^[a-z0-9-]+$/)))),
+  // A thumbnail is the link's preview image unless image names another one
+  thumbnail: Schema.optionalKey(Schema.Literals(["small", "large"])),
+  image: Schema.optionalKey(Schema.String),
+})
+
+const uniqueSlugs = (links: ReadonlyArray<typeof Link.Type>) => {
+  const slugs = links.flatMap((link) => ("slug" in link ? [link.slug] : []))
+  return new Set(slugs).size === slugs.length || "every slug must be different"
+}
+
 export const Config = Schema.Struct({
   $schema: Schema.optionalKey(Schema.String),
   ...Core,
   ...Struct.map(Items, Schema.optionalKey),
   by: Schema.optionalKey(Schema.Array(Url)),
+  link: Schema.optionalKey(Schema.Array(Link).pipe(Schema.check(Schema.makeFilter(uniqueSlugs)))),
   space: Schema.optionalKey(
     Schema.Struct({
       domain: Url,
