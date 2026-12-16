@@ -1,7 +1,7 @@
 ---
 import "@fontsource-variable/manrope"
 import Link from "../components/Link.astro"
-import { config, icon, label, links, plain, url } from "../lib/site"
+import { config, favicon, icon, label, links, plain, url } from "../lib/site"
 
 const bio = plain(config.bio)
 ---
@@ -13,6 +13,7 @@ const bio = plain(config.bio)
     <title>{config.name}</title>
     <meta name="description" content={bio} />
     <link rel="canonical" href={Astro.site} />
+    {favicon && <link rel="icon" href={favicon} />}
   </head>
   <body>
     <main>

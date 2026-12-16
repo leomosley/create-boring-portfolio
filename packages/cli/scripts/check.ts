@@ -29,6 +29,7 @@ await run(
     name: "Ada",
     bio: "Engineer @ [Example](example.com), building **things**.",
     links: ["github.com/leomosley", "x.com/example"],
+    icon: "/icon.png",
     ...Items.examples(of("portfolio")),
     by: ["one.example.dev"],
     link: [...linkExample("example.dev"), { title: "GitHub", url: "github.com/leomosley", thumbnail: "small" }],

@@ -6,6 +6,9 @@ import config from "../../../boring-portfolio.config.json"
 const url = (u: string) => `https://${u}`
 const label = (u: string) => u.split("/")[0]!.split(".").slice(-2)[0]
 const title = `by ${config.name}`
+// A path names a file in the Portfolio's public/, served from its domain
+const iconPath = (config as { icon?: string }).icon
+const favicon = iconPath && url(iconPath.startsWith("/") ? `${config.domain}${iconPath}` : iconPath)
 ---
 
 <html lang="en">
@@ -15,6 +18,7 @@ const title = `by ${config.name}`
     <title>{title}</title>
     <meta name="description" content={`Everything ${config.name} has made.`} />
     <link rel="canonical" href={Astro.site} />
+    {favicon && <link rel="icon" href={favicon} />}
   </head>
   <body>
     <main>
