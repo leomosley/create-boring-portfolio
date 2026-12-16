@@ -2,30 +2,72 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [master]
+
+# Releases run one at a time so two quick merges cannot claim the same version
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
   # npm trusted publishing signs in with GitHub's OIDC token, so no npm secret is stored
   id-token: write
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: git-cliff
+      - name: Work out the next version
+        id: version
+        run: |
+          current="$(git describe --tags --abbrev=0)"
+          next="$(git cliff --bumped-version)"
+          echo "next=${next#v}" >> "$GITHUB_OUTPUT"
+          # Only chore, ci, docs and similar commits since the last tag means nothing to release
+          if [ "$next" = "$current" ]; then echo "release=false" >> "$GITHUB_OUTPUT"; else echo "release=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - uses: oven-sh/setup-bun@v2
+      - if: steps.version.outputs.release == 'true'
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - run: bun install --frozen-lockfile
-      - name: Tag matches the CLI version
-        run: test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./packages/cli/package.json').version")"
-      - run: bun run typecheck
-      - run: bun run test
-      - run: bun run check
-      - run: npm publish --provenance --access public
+      - name: Bump the CLI version and changelog
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.next }}
+        run: |
+          sed -i "0,/\"version\": \"[^\"]*\"/s//\"version\": \"$VERSION\"/" packages/cli/package.json
+          bun install
+          git cliff --tag "v$VERSION" --output CHANGELOG.md
+      - if: steps.version.outputs.release == 'true'
+        run: bun run typecheck && bun run test && bun run check
+      - name: Commit, tag and push the release
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.next }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/cli/package.json bun.lock CHANGELOG.md
+          git commit -m "chore(release): v$VERSION"
+          git tag "v$VERSION"
+          git push origin HEAD:master "v$VERSION"
+      - if: steps.version.outputs.release == 'true'
+        run: npm publish --provenance --access public
         working-directory: packages/cli
+      - name: Create the GitHub release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.next }}
+        run: git cliff --latest --strip header | gh release create "v$VERSION" --title "v$VERSION" --notes-file -
