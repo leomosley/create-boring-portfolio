@@ -9,6 +9,6 @@ const sections = Object.entries(import.meta.glob<{ default: any }>("../sections/
 ---
 
 <Layout>
-  <p>Hi, I'm <b>{config.name}</b>. <Fragment set:html={markdown(config.bio)} /></p>
+  <p class="intro">Hi, I'm <b>{config.name}</b>. <Fragment set:html={markdown(config.bio)} /></p>
   {sections.map((Section) => <Section />)}
 </Layout>
