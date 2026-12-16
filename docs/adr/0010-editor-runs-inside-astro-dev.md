@@ -7,7 +7,7 @@ The Editor is an Astro integration exported from the CLI package as `create-bori
 Each Template lists it once in `integrations` and as a devDependency; it only injects its page script and its dev server routes during `astro dev`, so nothing reaches a production build.
 
 Every change is a write to `boring-portfolio.config.json` through a dev server endpoint that validates the whole Config with the Effect schema first; an invalid Config is never written, and only the values that changed are rewritten, so the rest of the file keeps its layout and `$schema` and a diff shows only the edit.
-Reordering Sections writes the `sections` key; adding a Section runs the same `shadcn add` as the CLI and seeds its example Config entry, so 0003 still holds.
+Reordering Sections writes the `sections` key; adding an Item seeds its example Config entry and writes its files from the built Registry, or runs the same `shadcn add` as the CLI when it has npm packages to install, so 0003 still holds and an Item with nothing to install lands in milliseconds.
 
 Sections and Templates mark what they render from the Config with `data-bp-*` attributes holding its path, such as `work.0.role`, through an `editable` helper that emits nothing outside dev.
 Editing is seamless: text is typed where it is shown, Markdown included, with bold and links added by shortcut and read back as Markdown; there are no forms.

@@ -7,6 +7,7 @@ import type { AstroIntegration } from "astro"
 import { NodeServices } from "@effect/platform-node"
 import { Effect, Result } from "effect"
 import { configFile, jsonSchema } from "./config.ts"
+import { writeFiles } from "./create.ts"
 import { save } from "./editor.ts"
 import { missing } from "./existing.ts"
 import * as Items from "./items.ts"
@@ -31,27 +32,43 @@ const ok = (body: unknown) => ({ status: 200, body })
 const run = <A, E>(effect: Effect.Effect<A, E, any>) =>
   Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeServices.layer)) as Effect.Effect<A, E>)
 
-type Write = (write: () => Promise<void>) => Promise<void>
+// A file a write changes, and whether it is new, so the dev server can be told straight away
+type Touched = { readonly event: "add" | "change"; readonly file: string }
+
+type Write = (write: () => Promise<void>, touched: ReadonlyArray<Touched>) => Promise<void>
 
 type Hot = { send: (...args: ReadonlyArray<unknown>) => void }
+
+// The parts of Vite's dev server a quiet write needs
+type Server = {
+  readonly environments: { readonly [name: string]: { readonly moduleGraph: { readonly getModulesByFile: (file: string) => ReadonlySet<unknown> | undefined } } }
+  readonly watcher: { readonly emit: (event: Touched["event"], file: string) => unknown }
+}
 
 const fullReload = (payload: unknown) => typeof payload === "object" && payload !== null && "type" in payload && payload.type === "full-reload"
 
 // The page shows a save by updating itself in place, so the full reload Vite sends for the write is held back
-const quietly = (hot: Hot): Write => {
+const quietly = (server: Server, hot: Hot): Write => {
   const send = hot.send.bind(hot)
+  let quietUntil = 0
   let taken: (() => void) | undefined
   hot.send = (...args) => {
-    if (taken && fullReload(args[0])) return taken()
-    send(...args)
+    if (!fullReload(args[0]) || Date.now() > quietUntil) return send(...args)
+    taken?.()
   }
-  // Resolves once the dev server has taken the write in, so the next render shows it, or after a second if it never says
-  return async (write) => {
+  const loaded = (file: string) => Object.values(server.environments).some((environment) => (environment.moduleGraph.getModulesByFile(file)?.size ?? 0) > 0)
+  // Resolves once the next render will show the write: straight away if no changed file was loaded and none is new,
+  // otherwise when Vite says it has dropped the old ones, which telling its watcher directly makes take milliseconds
+  return async (write, touched) => {
+    await write()
+    quietUntil = Date.now() + 500
+    const told = touched.filter(({ event, file }) => event === "add" || loaded(file))
+    if (told.length === 0) return
     const done = new Promise<void>((resolve) => {
       taken = resolve
-      setTimeout(resolve, 1000)
+      setTimeout(resolve, 150)
     })
-    await write()
+    told.forEach(({ event, file }) => server.watcher.emit(event, file))
     await done
     taken = undefined
   }
@@ -64,25 +81,33 @@ const writeConfig = async (file: string, next: (current: string) => string, writ
   const current = await readFile(file, "utf8")
   const saved = save(current, next(current))
   if (Result.isFailure(saved)) return saved
-  await write(() => writeFile(file, saved.success))
+  await write(() => writeFile(file, saved.success), [{ event: "change", file }])
   return saved
 }
 
 // The Portfolio's Items that are not in it yet, such as Sections or an RSS feed; the By and Link pages have none
 const offered = (root: string) => missing("portfolio", root).pipe(Effect.map(({ offered }) => offered))
 
+// An Item with no npm packages to install is only files, so they are written straight from the built Registry rather than through shadcn, which takes seconds to start
+const onlyFiles = (item: Registry.Item) => !item.dependencies?.length && !item.devDependencies?.length && item.envVars === undefined
+
 // Seeds the Item's example data before its files land, so the page never renders it without data
-const addItem = (file: string, root: string, name: string) =>
+const addItem = (file: string, root: string, name: string, quiet: Write) =>
   Effect.gen(function* () {
     const { all, present } = yield* missing("portfolio", root)
     if (!(yield* offered(root)).some((item) => item.name === name)) return { status: 400, body: { error: `${name} is not an Item that can be added` } }
     const items = Registry.withRequired(all, [name]).filter((item) => !present.includes(item.name))
-    const seeded = yield* Effect.promise(() => writeConfig(file, (current) => {
-        const config = JSON.parse(current)
-        return JSON.stringify({ ...config, ...Items.examples(items), ...config })
-      }))
+    const seed = (current: string) => {
+      const config = JSON.parse(current)
+      return JSON.stringify({ ...config, ...Items.examples(items), ...config })
+    }
+    const seeded = yield* Effect.promise(() => writeConfig(file, seed, quiet))
     if (Result.isFailure(seeded)) return { status: 400, body: { error: seeded.failure } }
-    yield* Items.add(root, items)
+    const direct = items.filter(onlyFiles).map((item) => `${item.template}-${item.name}`)
+    const files = (yield* Effect.forEach(direct, Registry.files)).flat().map(({ target }) => join(root, target))
+    const touched = files.map((file): Touched => ({ event: existsSync(file) ? "change" : "add", file }))
+    yield* Effect.promise(() => quiet(() => run(Effect.forEach(direct, (name) => writeFiles(name, root))).then(() => undefined), touched))
+    yield* Items.add(root, items.filter((item) => !onlyFiles(item)))
     return ok({ added: items.map((item) => item.name) })
   })
 
@@ -129,7 +154,7 @@ const routes = (file: string, root: string, quiet: Write): Record<string, Partia
       POST: async (req) => {
         if (progress.adding) return { status: 409, body: { error: `Still adding ${progress.adding}` } }
         const { name } = JSON.parse(await text(req))
-        return track(name, run(addItem(file, root, name)))
+        return track(name, run(addItem(file, root, name, quiet)))
       },
     },
   }
@@ -169,7 +194,7 @@ export default (): AstroIntegration => ({
     "astro:server:setup": ({ server }) => {
       // Vite's root uses forward slashes even on Windows, where the Config's path would not match it
       const root = resolve(server.config.root)
-      server.middlewares.use(base, handle(find(root), root, quietly(server.environments.client.hot as unknown as Hot)))
+      server.middlewares.use(base, handle(find(root), root, quietly(server as unknown as Server, server.environments.client.hot as unknown as Hot)))
     },
   },
 })

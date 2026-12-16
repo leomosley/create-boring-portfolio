@@ -9,17 +9,20 @@ import { Sh } from "./services.ts"
 export const agents = "Using a coding agent? Give it https://create.boring-portfolio.dev/agents.md"
 const schemaUrl = "https://create.boring-portfolio.dev/schema.json"
 
-// Writes a Template's files into a folder; shadcn cannot create a Site in an empty folder
-export const writeTemplate = (template: Registry.Template, dir: string) =>
+// Writes the files of a Template or Item in the built Registry into a folder, e.g. portfolio or portfolio-work
+export const writeFiles = (name: string, dir: string) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
     const path = yield* Path.Path
-    for (const file of yield* Registry.files(template)) {
+    for (const file of yield* Registry.files(name)) {
       const to = path.join(dir, file.target)
       yield* fs.makeDirectory(path.dirname(to), { recursive: true })
       yield* fs.writeFileString(to, file.content)
     }
   })
+
+// shadcn cannot create a Site in an empty folder, so a Template's files are written directly
+export const writeTemplate = (template: Registry.Template, dir: string) => writeFiles(template, dir)
 
 export const writeConfig = (dir: string, config: unknown) =>
   Effect.gen(function* () {

@@ -22,12 +22,23 @@ export const icon = (u: string): { path: string } | undefined =>
 const meta = /<meta[^>]+(?:property|name)=["'](?:og|twitter):image["'][^>]*>/i
 
 // A page's preview image; a slow or unreachable page just means no thumbnail
-export const preview = (page: string): Promise<string | undefined> =>
+const fetchPreview = (page: string): Promise<string | undefined> =>
   fetch(url(page), { signal: AbortSignal.timeout(5000) })
     .then((r) => (r.ok ? r.text() : ""))
     .then((html) => html.match(meta)?.[0].match(/content=["']([^"']+)["']/)?.[1])
     .then((image) => (image ? new URL(image, url(page)).href : undefined))
     .catch(() => undefined)
+
+// Kept across renders, which this module does not survive when the Config changes, so each page is fetched once per dev server or build
+const previews: Map<string, Promise<string | undefined>> = ((globalThis as { linkPreviews?: Map<string, Promise<string | undefined>> }).linkPreviews ??= new Map())
+
+export const preview = (page: string) => {
+  const known = previews.get(page)
+  if (known) return known
+  const fetched = fetchPreview(page)
+  previews.set(page, fetched)
+  return fetched
+}
 
 // A path names a file in the Portfolio's public/, served from its domain
 const iconPath = (config as { icon?: string }).icon

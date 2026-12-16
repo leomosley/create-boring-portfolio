@@ -71,7 +71,7 @@ const boot = async () => {
   const bars = chrome({ state, schema: schema.body, examples: examples.body, addItems }, editing)
   label()
   setEditing(remembered())
-  const corner = island(state, items.body, (on) => !on && bars.hide())
+  const corner = island(state, items.body, (on) => !on && bars.hide(), shown)
   // Before the browser handles the press, so the caret lands where it was clicked
   addEventListener(
     "pointerdown",

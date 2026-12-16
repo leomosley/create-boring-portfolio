@@ -64,19 +64,25 @@ const mark = (className: string) => {
   return el
 }
 
-const picker = (items: ReadonlyArray<Offered>, adding: (name: string) => void) => {
+// adding marks an Item as on its way; added runs once its files are in and the page shows them
+const picker = (items: ReadonlyArray<Offered>, adding: (name: string) => void, added: (names: ReadonlyArray<string>) => Promise<void>) => {
+  let offered = items
   const search = h("input", { type: "search", placeholder: "Search Sections, feeds, analytics…", spellcheck: "false", "aria-label": "Search Items to add" })
   const options = h("div", { class: "options", role: "listbox" })
   const add = async (item: Offered, row: HTMLButtonElement) => {
     options.querySelectorAll("button").forEach((b) => (b.disabled = true))
     row.classList.add("busy")
     adding(item.name)
-    const added = await api.addItem(item.name)
-    if (added.ok) return location.reload()
+    const result = await api.addItem(item.name)
+    if (result.ok) {
+      offered = offered.filter((other) => !result.body.added.includes(other.name))
+      render()
+      return added(result.body.added)
+    }
     pending.set(undefined)
     options.querySelectorAll("button").forEach((b) => (b.disabled = false))
     row.classList.remove("busy")
-    toast(added.error)
+    toast(result.error)
   }
   const option = (item: Offered) => {
     const row: HTMLButtonElement = h(
@@ -90,7 +96,7 @@ const picker = (items: ReadonlyArray<Offered>, adding: (name: string) => void) =
   }
   const render = () => {
     const query = search.value.trim().toLowerCase()
-    const matches = items.filter((item) => `${item.name} ${item.description} ${item.kind}`.toLowerCase().includes(query))
+    const matches = offered.filter((item) => `${item.name} ${item.description} ${item.kind}`.toLowerCase().includes(query))
     options.replaceChildren(
       ...groups.flatMap(([kind, label]) => {
         const found = matches.filter((item) => item.kind === kind)
@@ -124,11 +130,12 @@ const settle = (items: Items) => {
 const shortcut = (keys: string, what: string) => h("span", { class: "shortcut" }, h("kbd", {}, keys), what)
 
 // The corner launcher: switches editing on and off, undoes and adds Items from the Registry
-export const island = (state: Store, items: Items, onToggle: (on: boolean) => void) => {
+// shown updates the page in place after a change, such as an Item's files arriving
+export const island = (state: Store, items: Items, onToggle: (on: boolean) => void, shown: () => Promise<void>) => {
   const mod = /Mac|iP/.test(navigator.platform) ? "⌘" : "Ctrl+"
   const toggle = h("input", { type: "checkbox", role: "switch", checked: editing(), "aria-label": "Edit on the page" })
   const undo = h("button", { type: "button", class: "undo", disabled: !state.canUndo() }, "Undo")
-  const list = items.offered.length > 0 ? picker(items.offered, (name) => progress(name)) : undefined
+  const list = items.offered.length > 0 ? picker(items.offered, (name) => progress(name), (names) => arrived(names)) : undefined
   const panel = h(
     "div",
     { class: "panel island", hidden: true },
@@ -162,6 +169,13 @@ export const island = (state: Store, items: Items, onToggle: (on: boolean) => vo
     pending.set(name)
     label.textContent = `Adding ${title(name)}…`
     launcher.classList.add("busy")
+  }
+  const arrived = async (names: ReadonlyArray<string>) => {
+    pending.set(undefined)
+    await shown()
+    launcher.classList.remove("busy")
+    show(editing())
+    toast(`Added ${names.map(title).join(", ")}`, "info")
   }
   const runUndo = async () => {
     const error = await state.undo()
