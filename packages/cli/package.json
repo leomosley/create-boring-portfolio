@@ -3,6 +3,11 @@
   "version": "2.0.0",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leomosley/create-boring-portfolio.git",
+    "directory": "packages/cli"
+  },
   "bin": {
     "create-boring-portfolio": "dist/index.js"
   },
