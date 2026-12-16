@@ -1,8 +1,8 @@
 import { Console, Effect, FileSystem, Schema } from "effect"
 import { Prompt } from "effect/cli"
 import { type Flags, InvalidInput, text } from "./answers.ts"
-import { Config } from "./config.ts"
-import { addSite, configFile, install, linkExample, validUrl, writeConfig, writeTemplate } from "./create.ts"
+import { Config, configFile } from "./config.ts"
+import { addSite, install, linkExample, validUrl, writeConfig, writeTemplate } from "./create.ts"
 import * as Items from "./items.ts"
 import * as Registry from "./registry.ts"
 

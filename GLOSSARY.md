@@ -42,6 +42,10 @@ _Avoid_: Base, defaults
 The single file in a Portfolio that declares the content of the Portfolio and of its By page and Space, and switches on their Items.
 _Avoid_: Settings, site config
 
+**Editor**:
+What a Portfolio, By page or Link page becomes while its dev server runs: Config content can be edited, reordered and added to on the page itself, and new Sections added from the Registry.
+_Avoid_: CMS, devtools, admin, builder
+
 ## Registry
 
 **Registry**:

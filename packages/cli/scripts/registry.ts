@@ -1,9 +1,13 @@
 import { Glob } from "bun"
 import { Schema } from "effect"
 import { dir, ItemSource, Template, type Item } from "../src/registry.ts"
+import pkg from "../package.json" with { type: "json" }
 
 const root = new URL("../../../", import.meta.url).pathname
 const skip = /(^|\/)(node_modules|dist|\.astro|\.turbo)\/|boring-portfolio\.config\.json$|^item\.json$|\.gitkeep$/
+
+// A Site depends on the CLI for its Editor; in this repo that is the workspace copy, for users the version that built the Registry
+const published = (content: string) => content.replace('"create-boring-portfolio": "workspace:*"', `"create-boring-portfolio": "^${pkg.version}"`)
 
 const files = async (from: string) => {
   const paths = await Array.fromAsync(new Glob("**").scan({ cwd: from, dot: true }))
@@ -11,7 +15,7 @@ const files = async (from: string) => {
     paths
       .filter((p) => !skip.test(p))
       .sort()
-      .map(async (p) => ({ path: p, type: "registry:file", target: `~/${p}`, content: await Bun.file(`${from}/${p}`).text() })),
+      .map(async (p) => ({ path: p, type: "registry:file", target: `~/${p}`, content: published(await Bun.file(`${from}/${p}`).text()) })),
   )
 }
 

@@ -11,9 +11,9 @@
   "bin": {
     "create-boring-portfolio": "dist/index.js"
   },
-  "files": ["dist"],
+  "files": ["dist", "astro.d.ts"],
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts --target node --outdir dist && bun scripts/schema.ts && bun scripts/registry.ts",
+    "build": "rm -rf dist && bun build src/index.ts src/astro.ts --target node --outdir dist && bun scripts/schema.ts && bun scripts/registry.ts",
     "dev": "bun --watch src/index.ts",
     "typecheck": "tsc",
     "test": "bun test",
@@ -21,9 +21,18 @@
   },
   "dependencies": {
     "@effect/platform-node": "4.2.1",
-    "effect": "4.2.1"
+    "effect": "4.2.1",
+    "jsonc-parser": "3.3.1"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5"
+    "@types/bun": "^1.4.5",
+    "astro": "^7.5.1"
+  },
+  "exports": {
+    "./astro": {
+      "types": "./astro.d.ts",
+      "default": "./dist/astro.js"
+    },
+    "./dist/*": "./dist/*"
   }
 }

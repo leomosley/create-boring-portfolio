@@ -37,6 +37,7 @@
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "create-boring-portfolio": "workspace:*",
         "typescript": "^5",
       },
     },
@@ -62,9 +63,11 @@
       "dependencies": {
         "@effect/platform-node": "4.2.1",
         "effect": "4.2.1",
+        "jsonc-parser": "3.3.1",
       },
       "devDependencies": {
         "@types/bun": "^1.4.5",
+        "astro": "^7.5.1",
       },
     },
     "templates/by": {
@@ -76,6 +79,7 @@
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "create-boring-portfolio": "workspace:*",
         "typescript": "^5",
       },
     },
@@ -88,6 +92,7 @@
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "create-boring-portfolio": "workspace:*",
         "typescript": "^5",
       },
     },
@@ -101,6 +106,7 @@
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "create-boring-portfolio": "workspace:*",
         "typescript": "^5",
       },
     },

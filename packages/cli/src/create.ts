@@ -1,12 +1,11 @@
 import { Console, Effect, FileSystem, Option, Path, Schema } from "effect"
 import { confirm, type Flags, InvalidInput, text } from "./answers.ts"
-import { Config, Url } from "./config.ts"
+import { Config, configFile, Url } from "./config.ts"
 import { detect, profile } from "./github.ts"
 import * as Items from "./items.ts"
 import * as Registry from "./registry.ts"
 import { Sh } from "./services.ts"
 
-export const configFile = "boring-portfolio.config.json"
 export const agents = "Using a coding agent? Give it https://create.boring-portfolio.dev/agents.md"
 const schemaUrl = "https://create.boring-portfolio.dev/schema.json"
 
