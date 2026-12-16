@@ -88,8 +88,9 @@ export const create = (dir: string, flags: Flags) =>
       ...(link && { link: linkExample(domain) }),
     })
     yield* install(dir)
-    yield* Items.add(dir, items)
+    // Sites come before Items, so a failed Item leaves a Portfolio that running inside it can finish
     if (by) yield* addSite("by", `${dir}/by`)
     if (link) yield* addSite("link", `${dir}/link`)
+    yield* Items.add(dir, items)
     yield* Console.log(`\nDone. Next:\n  cd ${dir}\n  ${packageManager()} run dev\n\nEdit ${configFile} to change your Portfolio.\n${agents}`)
   })
