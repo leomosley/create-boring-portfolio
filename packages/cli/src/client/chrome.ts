@@ -3,6 +3,7 @@ import { selectAll } from "./caret.ts"
 import { h } from "./dom.ts"
 import { drag } from "./drag.ts"
 import { keepDraft } from "./drafts.ts"
+import { refresh } from "./page.ts"
 import { type Field, fieldsOf, type JsonSchema, schemaAt } from "./fields.ts"
 import { host, layer } from "./shell.ts"
 import type { Store } from "./store.ts"
@@ -58,6 +59,25 @@ const commit = async (ctx: Context, next: Json, after?: () => void) => {
   const error = await ctx.state.commit(next)
   if (error) return toast(error)
   after?.()
+}
+
+// Shows a change on the page before it is saved; if the save is refused, the page is rendered again as it was
+const optimistic = async (ctx: Context, show: () => void, next: Json, after?: () => void) => {
+  show()
+  const error = await ctx.state.commit(next)
+  if (error === undefined) return after?.()
+  toast(error)
+  await refresh()
+}
+
+// Puts items[from] where it will be once moved to index to
+const place = (items: ReadonlyArray<HTMLElement>, from: number, to: number) => {
+  const moved = items[from]
+  const rest = items.filter((_, i) => i !== from)
+  const before = rest[to]
+  if (!moved) return
+  if (before) before.before(moved)
+  else rest.at(-1)?.after(moved)
 }
 
 const textChip = (ctx: Context, path: Path, field: Field) => {
@@ -117,14 +137,15 @@ const entryBar = (ctx: Context, entry: HTMLElement) => {
       class: "handle",
       title: "Drag to move",
       onpointerdown: (event: PointerEvent) =>
-        drag(event, items, index, (to) => commit(ctx, move(ctx.state.config(), parsePath(list), index, to))),
+        drag(event, items, index, (to) => optimistic(ctx, () => place(items, index, to), move(ctx.state.config(), parsePath(list), index, to))),
     }, "⠿"),
     ...chips,
     h("button", {
       type: "button",
       class: "remove",
       title: `Remove this ${singular(list)}`,
-      onclick: () => commit(ctx, set(ctx.state.config(), parsePath(at), undefined), () => toast(`Removed the ${singular(list)}`, "info")),
+      onclick: () =>
+        optimistic(ctx, () => entry.remove(), set(ctx.state.config(), parsePath(at), undefined), () => toast(`Removed the ${singular(list)}`, "info")),
     }, "×"),
   )
 }
@@ -156,7 +177,7 @@ const sectionBar = (ctx: Context, section: HTMLElement) => {
       onpointerdown: (event: PointerEvent) =>
         drag(event, items, index, (to) => {
           const order = names.filter((_, i) => i !== index)
-          commit(ctx, set(ctx.state.config(), ["sections"], [...order.slice(0, to), names[index]!, ...order.slice(to)]))
+          optimistic(ctx, () => place(items, index, to), set(ctx.state.config(), ["sections"], [...order.slice(0, to), names[index]!, ...order.slice(to)]))
         }),
     }, "⠿"),
     h("span", { class: "key" }, section.dataset.bpSection ?? ""),
