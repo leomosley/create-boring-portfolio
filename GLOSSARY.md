@@ -57,7 +57,7 @@ An Item that fills a Section with data from another service, such as GitHub proj
 _Avoid_: Integration, feed, sync
 
 **Artefact**:
-An Item that produces a file for machines rather than visitors, such as an RSS feed or sitemap.
+An Item that produces something for machines rather than visitors, such as an RSS feed, sitemap or link preview images.
 _Avoid_: Output, artifact, export
 
 **Host**:

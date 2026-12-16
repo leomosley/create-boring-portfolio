@@ -18,7 +18,7 @@ Find what you can yourself and ask the user only for the rest:
 - **Domain**: where the Portfolio will live, written without \`https://\`, e.g. \`ada.dev\`.
 - **Bio**: one or two sentences. Only Markdown bold (\`**text**\`) and links (\`[text](example.com)\`) are supported.
 - **By page**: a second, plain page on \`by.<domain>\` listing everything they have made. Recommended; on by default.
-- **Items**: which parts to include, from the table below. If unsure, use \`blog,projects,github,rss,sitemap\`.
+- **Items**: which parts to include, from the table below. If unsure, use \`blog,projects,github,rss,sitemap,opengraph\`.
 
 ## 2. Create the Portfolio
 

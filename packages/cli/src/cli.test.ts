@@ -72,7 +72,7 @@ const shadcn = (r: Awaited<ReturnType<typeof cli>>) =>
 
 test("--yes adds the default Items with example Config entries", async () => {
   const r = await cli(["site", "--yes"])
-  expect(shadcn(r)).toEqual(["portfolio-blog", "portfolio-github", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
+  expect(shadcn(r)).toEqual(["portfolio-blog", "portfolio-github", "portfolio-opengraph", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
   // github fills projects, so projects starts empty rather than with an example
   expect(config(r)).toMatchObject({ github: "showcase", projects: [] })
   expect(config(r).work).toBeUndefined()
@@ -83,8 +83,8 @@ test("the checklist lets the user pick Items", async () => {
   // untick blog and projects, tick work, untick github
   const keys = ["down", "down", "space", "down", "space", "down", "space", "down", "space", "enter"]
   const r = await cli(["site"], { answers: ["", "", "", "", "", keys, ""] })
-  // rss is a default extra but needs the blog, so only sitemap stays
-  expect(shadcn(r)).toEqual(["portfolio-sitemap", "portfolio-work"])
+  // rss is a default extra but needs the blog, so only opengraph and sitemap stay
+  expect(shadcn(r)).toEqual(["portfolio-opengraph", "portfolio-sitemap", "portfolio-work"])
   expect(config(r).work).toHaveLength(1)
   expect(config(r).projects).toBeUndefined()
 })
@@ -93,16 +93,17 @@ test("an Item brings in the Items it requires", async () => {
   // untick blog and projects, keep github
   const keys = ["down", "down", "space", "down", "space", "enter"]
   const r = await cli(["site"], { answers: ["", "", "", "", "", keys, ""] })
-  expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-projects", "portfolio-sitemap"])
+  expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-opengraph", "portfolio-projects", "portfolio-sitemap"])
 })
 
 test("customising extras offers the light Items", async () => {
-  // rss, sitemap, vercel-analytics, vercel: tick vercel-analytics, which requires vercel
-  const extras = ["down", "down", "down", "down", "space", "enter"]
+  // opengraph, rss, sitemap, vercel-analytics, vercel: tick vercel-analytics, which requires vercel
+  const extras = ["down", "down", "down", "down", "down", "space", "enter"]
   const r = await cli(["site"], { answers: ["", "", "", "", "", "", ["y"], extras] })
   expect(shadcn(r)).toEqual([
     "portfolio-blog",
     "portfolio-github",
+    "portfolio-opengraph",
     "portfolio-projects",
     "portfolio-rss",
     "portfolio-sitemap",
@@ -120,7 +121,7 @@ test("inside a Portfolio --yes adds the default Items it does not have yet", asy
   const r = await cli(["--yes"], { files: { ...portfolio(), "blog/hello-world.md": "# hi" } })
   expect(r.exit._tag).toBe("Success")
   // blog is already there, so it is not added again, but rss still counts it
-  expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
+  expect(shadcn(r)).toEqual(["portfolio-github", "portfolio-opengraph", "portfolio-projects", "portfolio-rss", "portfolio-sitemap"])
   expect(root(r)).toMatchObject({ name: "Ada", github: "showcase", projects: [] })
   expect(Object.keys(r.files).some((f) => f.startsWith("site/"))).toBe(false)
 })
