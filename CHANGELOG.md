@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.4.0] - 2026-12-16
+
+### Features
+
+- Justify the intro and row description paragraphs ([#52](https://github.com/leomosley/create-boring-portfolio/pull/52)) ([#53](https://github.com/leomosley/create-boring-portfolio/pull/53))
+
 ## [2.3.0] - 2026-12-16
 
 ### Features
