@@ -1,6 +1,6 @@
 {
   "kind": "Section",
-  "description": "Where you have worked",
+  "description": "Where you have worked, with an optional Markdown description of each role",
   "weight": 3,
-  "config": [{ "name": "Example", "url": "example.com", "role": "Software Engineer", "from": "2024" }]
+  "config": [{ "name": "Example", "url": "example.com", "role": "Software Engineer", "from": "2024", "description": "What you worked on" }]
 }

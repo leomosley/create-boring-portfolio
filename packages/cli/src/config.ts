@@ -19,6 +19,8 @@ const Items = {
       role: Schema.String,
       from: Schema.String,
       to: Schema.optionalKey(Schema.String),
+      // Supports Markdown bold and links, like the bio
+      description: Schema.optionalKey(Schema.String),
     }),
   ),
   projects: Schema.Array(Schema.Struct({ name: Schema.NonEmptyString, url: Url, description: Schema.String })),
