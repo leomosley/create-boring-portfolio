@@ -5,13 +5,16 @@ export const configFile = "boring-portfolio.config.json"
 // A URL written without its protocol, e.g. github.com/leomosley
 export const Url = Schema.String.pipe(Schema.check(Schema.isPattern(/^(?!https?:\/\/)[^\s/]+\.[^\s]+$/u)))
 
+// Markdown limited to bold and links, which editors can offer a larger box for
+const Markdown = Schema.String.annotate({ contentMediaType: "text/markdown" })
+
 // A file in the Portfolio's public/ folder, e.g. /icon.png
 const Path = Schema.String.pipe(Schema.check(Schema.isPattern(/^\/\S+$/u)))
 
 const Core = {
   domain: Url,
   name: Schema.NonEmptyString,
-  bio: Schema.String,
+  bio: Markdown,
   links: Schema.Array(Url),
 }
 
@@ -24,8 +27,7 @@ const Items = {
       role: Schema.String,
       from: Schema.String,
       to: Schema.optionalKey(Schema.String),
-      // Supports Markdown bold and links, like the bio
-      description: Schema.optionalKey(Schema.String),
+      description: Schema.optionalKey(Markdown),
     }),
   ),
   papers: Schema.Array(
@@ -35,7 +37,7 @@ const Items = {
       url: Schema.Union([Path, Url]),
       date: Schema.String,
       venue: Schema.optionalKey(Schema.String),
-      description: Schema.optionalKey(Schema.String),
+      description: Schema.optionalKey(Markdown),
     }),
   ),
   projects: Schema.Array(Schema.Struct({ name: Schema.NonEmptyString, url: Url, description: Schema.String })),
@@ -88,3 +90,9 @@ export const Config = Schema.Struct({
 })
 
 export type Config = typeof Config.Type
+
+// The JSON Schema editors check the Config against
+export const jsonSchema = () => {
+  const { schema, definitions } = Schema.toJsonSchemaDocument(Config, { onExcessProperty: "error" })
+  return { ...schema, $defs: definitions }
+}

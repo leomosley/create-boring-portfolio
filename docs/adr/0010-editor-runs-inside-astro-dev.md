@@ -4,17 +4,19 @@ Running `bun dev` in a Portfolio, By page or Link page turns the page into an Ed
 Space is not covered, since it has no build step to hook into.
 
 The Editor is an Astro integration exported from the CLI package as `create-boring-portfolio/astro`, so it reuses the Config schema, the built Registry and the code that adds Items, and is always the same version as the Items it offers (as in 0008).
-Each Template lists it once in `integrations` and as a devDependency; it uses only `astro:server:setup` and the dev toolbar, so nothing reaches a production build.
+Each Template lists it once in `integrations` and as a devDependency; it only injects its page script and its dev server routes during `astro dev`, so nothing reaches a production build.
 
 Every change is a write to `boring-portfolio.config.json` through a dev server endpoint that validates the whole Config with the Effect schema first; an invalid Config is never written, and only the values that changed are rewritten, so the rest of the file keeps its layout and `$schema` and a diff shows only the edit.
 Reordering Sections writes the `sections` key; adding a Section runs the same `shadcn add` as the CLI and seeds its example Config entry, so 0003 still holds.
 
-Sections and Templates mark what they render from the Config with a `data-bp` attribute holding its path, such as `work.0.role`, through a helper that emits nothing outside dev.
-Plain strings are edited directly on the page; Markdown strings and URLs, which do not appear on the page as written, are edited as their raw value in a popover.
+Sections and Templates mark what they render from the Config with `data-bp-*` attributes holding its path, such as `work.0.role`, through an `editable` helper that emits nothing outside dev.
+Editing is seamless: text is typed where it is shown, Markdown included, with bold and links added by shortcut and read back as Markdown; there are no forms.
+Values the page does not show as text, such as a link's URL, are typed into small chips beside the entry, and an optional value that is not set shows a placeholder to type into.
+Saving reloads the page, so the field being typed in and its caret are carried across the reload.
 Content filled by a Source is not marked, because it does not come from the Config.
 
 ## Considered Options
 
 - The CLI runs the dev server with the integration injected: the user's files stay untouched, but `bun dev` would not show the Editor.
-- A side panel generated from the JSON Schema: no markers needed, but editing happens beside the page rather than on it.
+- A side panel or popover forms generated from the JSON Schema: no markers needed, but editing happens beside the page rather than on it.
 - Matching text on the page to Config values: no markers, but Markdown, formatted dates and repeated values make it unreliable.

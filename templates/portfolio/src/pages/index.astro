@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro"
-import { config, markdown } from "../lib/site"
+import { config, editable, markdown } from "../lib/site"
 
 // A Section's name is its file name without the number, e.g. papers for 25-papers.astro
 const name = (path: string) => path.replace(/^.*\/(\d+-)?|\.astro$/g, "")
@@ -17,6 +17,8 @@ const sections = files.sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b
 ---
 
 <Layout>
-  <p class="intro">Hi, I'm <b>{config.name}</b>. <Fragment set:html={markdown(config.bio)} /></p>
+  <p class="intro">
+    Hi, I'm <b {...editable({ field: "name" })}>{config.name}</b>. <span {...editable({ field: "bio", markdown: true })} set:html={markdown(config.bio)} />
+  </p>
   {sections.map((Section) => <Section />)}
 </Layout>

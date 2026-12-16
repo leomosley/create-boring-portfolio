@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { Result } from "effect"
-import { save } from "./editor.ts"
+import { explain, save } from "./editor.ts"
 
 const config = {
   $schema: "https://create.boring-portfolio.dev/schema.json",
@@ -26,7 +26,7 @@ const saved = (body: unknown) => Result.getOrThrow(save(current, JSON.stringify(
 
 test("rejects a body that is not JSON or not a valid Config", () => {
   expect(Result.isFailure(save(current, "{"))).toBe(true)
-  expect(save(current, JSON.stringify({ ...config, domain: "https://ada.dev" }))).toMatchObject({ failure: expect.stringContaining("domain") })
+  expect(save(current, JSON.stringify({ ...config, domain: "https://ada.dev" }))).toMatchObject({ failure: "Domain is written without https://, e.g. example.com" })
   expect(Result.isFailure(save(current, JSON.stringify({ ...config, blog: {} })))).toBe(true)
 })
 
@@ -43,4 +43,11 @@ test("adds and removes entries and keeps $schema when the body leaves it out", (
   const { $schema, ...body } = config
   const edited = { ...body, links: ["github.com/ada"], by: ["one.ada.dev"] }
   expect(JSON.parse(saved(edited))).toEqual({ $schema, ...edited })
+})
+
+test("explains schema errors in words", () => {
+  expect(explain('Expected a value with a length of at least 1\n  at ["name"]')).toBe("Name can't be empty")
+  expect(explain('Expected a string matching the RegExp ^(?!https?:\\/\\/)\n  at ["links"][1]')).toBe("Link 2 is written without https://, e.g. example.com")
+  expect(explain('Expected "small" | "large"\n  at ["link"][0]["thumbnail"]')).toBe('Thumbnail must be "small" or "large"')
+  expect(explain('every slug must be different\n  at ["link"]')).toBe("Every slug must be different")
 })

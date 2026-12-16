@@ -13,7 +13,7 @@
   },
   "files": ["dist", "astro.d.ts"],
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/astro.ts --target node --outdir dist && bun scripts/schema.ts && bun scripts/registry.ts",
+    "build": "rm -rf dist && bun build src/index.ts src/astro.ts --target node --outdir dist && bun build src/client/index.ts --target browser --minify --outfile dist/client.js && bun scripts/schema.ts && bun scripts/registry.ts",
     "dev": "bun --watch src/index.ts",
     "typecheck": "tsc",
     "test": "bun test",
@@ -33,6 +33,7 @@
       "types": "./astro.d.ts",
       "default": "./dist/astro.js"
     },
+    "./client": "./dist/client.js",
     "./dist/*": "./dist/*"
   }
 }

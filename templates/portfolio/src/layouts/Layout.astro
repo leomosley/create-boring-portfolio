@@ -1,7 +1,7 @@
 ---
 import "@fontsource-variable/manrope"
 import "@fontsource-variable/azeret-mono"
-import { config, favicon, handle, icon, label, plain, url } from "../lib/site"
+import { config, editable, favicon, handle, icon, label, plain, url } from "../lib/site"
 
 const { title = config.domain } = Astro.props
 const description = plain(config.bio)
@@ -21,7 +21,7 @@ const head = Object.values(import.meta.glob<{ default: any }>("../head/*.astro",
   <body>
     <main>
       <header>
-        <a href="/">{config.name}</a>
+        <a href="/" {...editable({ field: "name" })}>{config.name}</a>
         <span class="muted">{handle}</span>
       </header>
       <slot />
