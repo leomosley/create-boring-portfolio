@@ -1,5 +1,5 @@
 ---
-import { config, markdown, url } from "../lib/site"
+import { config, dev, editable, markdown, url } from "../lib/site"
 
 type Paper = { title: string; url: string; date: string; venue?: string; description?: string }
 
@@ -9,18 +9,18 @@ const papers: ReadonlyArray<Paper> = config.papers
 const href = (u: string) => (u.startsWith("/") ? u : url(u))
 ---
 
-<section>
+<section {...editable({ section: "papers" })}>
   <h2>Papers</h2>
-  <ol class="rows">
+  <ol class="rows" {...editable({ list: "papers" })}>
     {
-      papers.map((paper) => (
-        <li>
+      papers.map((paper, i) => (
+        <li {...editable({ entry: `papers.${i}` })}>
           <span>
-            <a href={href(paper.url)}>{paper.title}</a>
-            {paper.venue && <> · {paper.venue}</>}
+            <a href={href(paper.url)} {...editable({ field: `papers.${i}.title` })}>{paper.title}</a>
+            {(paper.venue || dev) && <> · <span {...editable({ field: `papers.${i}.venue` })}>{paper.venue}</span></>}
           </span>
-          <time>{paper.date}</time>
-          {paper.description && <p class="muted" set:html={markdown(paper.description)} />}
+          <time {...editable({ field: `papers.${i}.date` })}>{paper.date}</time>
+          {(paper.description || dev) && <p class="muted" {...editable({ field: `papers.${i}.description`, markdown: true })} set:html={markdown(paper.description ?? "")} />}
         </li>
       ))
     }

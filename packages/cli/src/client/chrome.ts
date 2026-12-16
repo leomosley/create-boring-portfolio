@@ -21,7 +21,13 @@ const nothing: Target = { entry: undefined, list: undefined, section: undefined 
 
 const parent = (path: string) => path.split(".").slice(0, -1).join(".")
 
-const singular = (path: string) => (path.split(".").at(-1) ?? "").replace(/s$/, "")
+// What one entry of a list is called, e.g. "job" for work; a list named after one is its own
+const nouns: { readonly [list: string]: string } = { work: "job", by: "site" }
+
+const singular = (path: string) => {
+  const list = path.split(".").at(-1) ?? ""
+  return nouns[list] ?? list.replace(/s$/, "")
+}
 
 const entriesOf = (list: string) =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-bp-entry]")).filter((entry) => parent(entry.dataset.bpEntry ?? "") === list)

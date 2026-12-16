@@ -15,6 +15,16 @@ It reads your GitHub profile, asks for your name, domain and bio, and builds an 
 - **Link page**: an optional page on `link.<your-domain>` for the links you want to share, with thumbnails and short links like `link.<your-domain>/cv`.
 - **Space**: an optional fun corner of the web on [Nekoweb](https://nekoweb.org), sharing your Portfolio's Config. Offered once you have a Portfolio.
 
+## Editing on the page
+
+While `bun run dev` runs, your Portfolio, By page and Link page can be edited where you see them, and every change is saved to `boring-portfolio.config.json`:
+
+- Click any text and type. In your bio and descriptions, Cmd/Ctrl+B makes text bold and Cmd/Ctrl+K makes a link.
+- Hover an entry to drag it, remove it or fill in values the page does not show, such as a link's URL. Hover a list to add an entry, or a Section to drag it.
+- The button in the bottom right corner switches editing off, undoes the last change (Cmd/Ctrl+Z) and adds Sections from the Registry.
+
+A change that would make the Config invalid is never saved, and a build has no trace of the Editor.
+
 ## Items
 
 Pick Items when you create your Portfolio, or run the command again inside it to add more. The full list is on [create.boring-portfolio.dev](https://create.boring-portfolio.dev).

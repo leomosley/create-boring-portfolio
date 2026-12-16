@@ -1,11 +1,11 @@
 ---
-import { url } from "../lib/site"
+import { editable, url } from "../lib/site"
 import { profile, total, weeks } from "../lib/contributions"
 ---
 
 {
   profile && weeks.length > 0 && (
-    <section>
+    <section {...editable({ section: "contributions" })}>
       <h2>Contributions</h2>
       <a class="calendar" href={url(profile)} aria-label={`${total.toLocaleString("en")} contributions on GitHub in the last year`}>
         {weeks.map((week) => (

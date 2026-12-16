@@ -1,8 +1,9 @@
 ---
 import { day, posts } from "../lib/blog"
+import { editable } from "../lib/site"
 ---
 
-<section>
+<section {...editable({ section: "blog" })}>
   <h2>Blog</h2>
   <ol class="rows">
     {
