@@ -44,3 +44,8 @@ test("accepts a paper as a public/ PDF or a URL, but not a relative path", () =>
   expect(decode({ ...config, papers: [{ ...paper, url: "arxiv.org/abs/1706.03762" }] })._tag).toBe("Success")
   expect(decode({ ...config, papers: [{ ...paper, url: "papers/attention.pdf" }] })._tag).toBe("Failure")
 })
+
+test("accepts sections as a list of Section names", () => {
+  expect(decode({ ...config, sections: ["papers", "work"] })._tag).toBe("Success")
+  expect(decode({ ...config, sections: [""] })._tag).toBe("Failure")
+})

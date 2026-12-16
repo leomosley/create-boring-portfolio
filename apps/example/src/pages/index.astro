@@ -2,10 +2,18 @@
 import Layout from "../layouts/Layout.astro"
 import { config, markdown } from "../lib/site"
 
-// Sections are rendered in file name order, e.g. 20-work.astro before 30-projects.astro
-const sections = Object.entries(import.meta.glob<{ default: any }>("../sections/*.astro", { eager: true }))
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, section]) => section.default)
+// A Section's name is its file name without the number, e.g. papers for 25-papers.astro
+const name = (path: string) => path.replace(/^.*\/(\d+-)?|\.astro$/g, "")
+const files = Object.entries(import.meta.glob<{ default: any }>("../sections/*.astro", { eager: true }))
+const order: ReadonlyArray<string> = (config as { sections?: ReadonlyArray<string> }).sections ?? []
+const rank = (path: string) => (order.includes(name(path)) ? order.indexOf(name(path)) : order.length)
+
+order
+  .filter((section) => !files.some(([path]) => name(path) === section))
+  .forEach((section) => console.warn(`sections: no Section named "${section}" is installed`))
+
+// Sections listed in the Config come first, the rest follow in file name order, e.g. 20-work.astro before 30-projects.astro
+const sections = files.sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)).map(([, section]) => section.default)
 ---
 
 <Layout>
