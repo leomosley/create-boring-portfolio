@@ -12,7 +12,8 @@
       "name": "Example",
       "url": "example.com",
       "role": "Software Engineer",
-      "from": "2024"
+      "from": "2024",
+      "description": "What you worked on, with **bold** and [links](example.com)"
     }
   ],
   "projects": [],
