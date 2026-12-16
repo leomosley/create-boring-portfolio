@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.6.0] - 2026-12-16
+
+### Features
+
+- Add a Papers Section linking to a PDF in public/ or a page such as arXiv ([#59](https://github.com/leomosley/create-boring-portfolio/pull/59))
+
 ## [2.5.0] - 2026-12-16
 
 ### Features
