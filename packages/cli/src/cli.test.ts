@@ -97,8 +97,8 @@ test("an Item brings in the Items it requires", async () => {
 })
 
 test("customising extras offers the light Items", async () => {
-  // opengraph, rss, sitemap, vercel-analytics, vercel: tick vercel-analytics, which requires vercel
-  const extras = ["down", "down", "down", "down", "down", "space", "enter"]
+  // contributions, opengraph, rss, sitemap, vercel-analytics, vercel: tick vercel-analytics, which requires vercel
+  const extras = ["down", "down", "down", "down", "down", "down", "space", "enter"]
   const r = await cli(["site"], { answers: ["", "", "", "", "", "", ["y"], extras] })
   expect(shadcn(r)).toEqual([
     "portfolio-blog",

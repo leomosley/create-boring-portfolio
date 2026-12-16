@@ -1,0 +1,60 @@
+---
+import { url } from "../lib/site"
+import { profile, total, weeks } from "../lib/contributions"
+---
+
+{
+  profile && weeks.length > 0 && (
+    <section>
+      <h2>Contributions</h2>
+      <a class="calendar" href={url(profile)} aria-label={`${total.toLocaleString("en")} contributions on GitHub in the last year`}>
+        {weeks.map((week) => (
+          <div class="week">
+            {week.map((day) => (day ? <span data-level={day.level} title={day.label} /> : <span />))}
+          </div>
+        ))}
+      </a>
+      <p class="muted">{total.toLocaleString("en")} in the last year</p>
+    </section>
+  )
+}
+
+<style>
+  .calendar {
+    display: flex;
+    gap: 2px;
+  }
+  .week {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+  }
+  span {
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+  [data-level="0"] {
+    background: var(--line);
+  }
+  [data-level="1"] {
+    background: color-mix(in srgb, var(--fg) 25%, var(--bg));
+  }
+  [data-level="2"] {
+    background: color-mix(in srgb, var(--fg) 45%, var(--bg));
+  }
+  [data-level="3"] {
+    background: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  }
+  [data-level="4"] {
+    background: var(--fg);
+  }
+  p {
+    margin: 0.5rem 0 0;
+  }
+  /* On phones only the last half year fits at a readable size */
+  @media (max-width: 32rem) {
+    .week:nth-last-child(n + 27) {
+      display: none;
+    }
+  }
+</style>
