@@ -1,12 +1,12 @@
 ---
-import { config, label, markdown, url } from "../lib/site"
+import { config, markdown, url } from "../lib/site"
 
 type Paper = { title: string; url: string; date: string; venue?: string; description?: string }
 
 const papers: ReadonlyArray<Paper> = config.papers
 
 // A path names a PDF in public/
-const local = (u: string) => u.startsWith("/")
+const href = (u: string) => (u.startsWith("/") ? u : url(u))
 ---
 
 <section>
@@ -16,8 +16,8 @@ const local = (u: string) => u.startsWith("/")
       papers.map((paper) => (
         <li>
           <span>
-            <a href={local(paper.url) ? paper.url : url(paper.url)}>{paper.title}</a>
-            {paper.venue && <> · {paper.venue}</>} <span class="muted">{local(paper.url) ? "pdf" : label(paper.url)}</span>
+            <a href={href(paper.url)}>{paper.title}</a>
+            {paper.venue && <> · {paper.venue}</>}
           </span>
           <time>{paper.date}</time>
           {paper.description && <p class="muted" set:html={markdown(paper.description)} />}
