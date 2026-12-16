@@ -1,4 +1,4 @@
-import { Console, Effect } from "effect"
+import { Console, Effect, Path } from "effect"
 import { Prompt } from "effect/cli"
 import { type Flags, InvalidInput } from "./answers.ts"
 import * as Registry from "./registry.ts"
@@ -52,7 +52,9 @@ export const add = (dir: string, items: ReadonlyArray<Registry.Item>) =>
   Effect.gen(function* () {
     if (items.length === 0) return
     yield* Console.log(`Adding ${items.map((i) => i.name).join(", ")}…`)
-    const paths = items.map((i) => Registry.path(`${i.template}-${i.name}`))
+    const path = yield* Path.Path
+    // Relative paths, because shadcn reads a Windows drive letter such as C: as a URL scheme
+    const paths = items.map((i) => path.relative(path.resolve(dir), Registry.path(`${i.template}-${i.name}`)))
     // Naming the package explicitly stops an outer `npm create` or `npm exec` from leaking its own package in
     yield* (yield* Sh)("npx", ["--yes", "--package=shadcn@4.24.1", "--", "shadcn", "add", "--yes", ...paths], dir)
   })

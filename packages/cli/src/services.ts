@@ -26,10 +26,18 @@ export class Http extends Context.Service<Http, (url: string) => Effect.Effect<u
 
 const exec = promisify(execFile)
 
+// Windows runs npx through cmd.exe, which splits unquoted arguments on spaces such as in C:\Users\Jane Doe
+export const quote = (arg: string) => (/[\s"&|<>^()]/.test(arg) ? `"${arg.replaceAll('"', '""')}"` : arg)
+
+const run = (command: string, args: ReadonlyArray<string>, cwd?: string) =>
+  process.platform === "win32"
+    ? exec([command, ...args].map(quote).join(" "), [], { cwd, shell: true })
+    : exec(command, [...args], { cwd })
+
 export const layer = Layer.mergeAll(
   Layer.succeed(Sh, (command, args, cwd) =>
     Effect.tryPromise({
-      try: () => exec(command, [...args], { cwd, shell: process.platform === "win32" }).then((r) => r.stdout.trim()),
+      try: () => run(command, args, cwd).then((r) => r.stdout.trim()),
       catch: (cause) => new ShError({ command: [command, ...args].join(" "), cause }),
     }),
   ),

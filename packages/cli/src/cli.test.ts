@@ -91,6 +91,18 @@ test("--yes adds the default Items with example Config entries", async () => {
   expect(config(r).work).toBeUndefined()
 })
 
+test("passes shadcn registry paths relative to the Site, which Windows drive letters need", async () => {
+  const r = await cli(["site", "--yes"])
+  const paths = r.calls.find((c) => c.includes("shadcn"))?.match(/\S+\.json/g) ?? []
+  expect(paths.length).toBeGreaterThan(0)
+  expect(paths.every((p) => p.startsWith(".."))).toBe(true)
+})
+
+test("adds the By page before Items, so a failed Item leaves a resumable Portfolio", async () => {
+  const r = await cli(["site", "--yes"])
+  expect(r.calls.indexOf("npm install @ site/by")).toBeLessThan(r.calls.findIndex((c) => c.includes("shadcn")))
+})
+
 test("the checklist lets the user pick Items", async () => {
   // Below "select all" and "select none" come blog, projects, work, then github:
   // untick blog and projects, tick work, untick github
